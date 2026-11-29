@@ -133,3 +133,51 @@ The Step 2 client is [steps/02_mcp_raw.py](steps/02_mcp_raw.py). The Step 3 clie
 | `get_document` | Required string `name` | Looks up the exact filename and returns its complete original text. |
 
 The laptop-battery query should return `hours_access.txt`, `faq.txt`, and `staff_handbook.txt` in that order with the recorded model. The outlet locations are in `faq.txt` at rank 2. Step 3 also sends the same query with `top_k=1`, lists the seven files, and uses the FAQ filename from the search response to verify a byte-for-byte readback. The three ChromaDB starter tests in `tests/test_chromadb.py` use the default MiniLM ONNX model and need a writable cache with access to its separate download. [Protocol trace and test results](evidence/module-2/README.md)
+
+## Run and verify Module 3
+
+Run from the repository root with the same E5 configuration as the persistent index. To reproduce the recorded run, follow the FP16 download and `RAG_EMBEDDING_MODEL_PATH` export above. Build the index if the database is missing, then reopen `documents` in a separate process.
+
+```bash
+export UV_CACHE_DIR="$PWD/.local/uv-cache" UV_PYTHON_INSTALL_DIR="$PWD/.local/python"
+uv --system-certs sync --locked
+export OMP_NUM_THREADS=2
+if [ ! -f "${RAG_CHROMA_PATH:-./chroma_db}/chroma.sqlite3" ]; then
+  uv run --locked python -m server.indexer
+fi
+uv run --locked python tools/evaluate_retrieval.py verify
+```
+
+If Ollama is not already listening locally, start it in a separate terminal with the settings used for the recorded run.
+
+```bash
+OLLAMA_HOST=127.0.0.1:11434 OLLAMA_CONTEXT_LENGTH=4096 OLLAMA_NUM_PARALLEL=1 OLLAMA_NO_CLOUD=1 ollama serve
+```
+
+Then run these commands from the repository root.
+
+```bash
+export OLLAMA_HOST=http://127.0.0.1:11434 OLLAMA_MODEL=qwen3:1.7b
+ollama show "$OLLAMA_MODEL" >/dev/null 2>&1 || ollama pull "$OLLAMA_MODEL"
+ollama list
+uv run --locked python -u steps/04_rag.py
+RAG_DEBUG=1 uv run --locked python -u -m client.main
+```
+
+At the interactive prompt, enter the five questions below and the missing-information question, then enter `quit`. To replay the same inputs and save a trace, run the following in Bash with the same environment.
+
+```bash
+set -o pipefail
+RAG_DEBUG=1 uv run --locked python -u -m client.main 2>&1 <<'QUESTIONS' | tee /tmp/kettle-module-3.txt
+My laptop battery is nearly dead. Where should I sit?
+How much is a flat white?
+When does the café close on Sunday?
+How long does a made-to-order sandwich take?
+I have a severe nut allergy. Can the café guarantee the pastries are safe?
+Does the café sell gift cards?
+quit
+QUESTIONS
+uv run --locked pytest -ra tests/test_client.py tests/test_indexer.py tests/test_mcp_server.py tests/test_integration.py
+```
+
+The client starts the Module 2 server over stdio and wraps the discovered MCP input schemas as Ollama function definitions. The client executes the first tool call Ollama requests and sends the returned text and original question to a second Ollama chat without tools. A decision without a tool call produces an uncertainty response. The synthesis prompt asks Ollama to ground its answer in the returned text and acknowledge insufficient evidence. Each question begins a fresh exchange. `RAG_DEBUG=1` shows the model's actual decision and arguments, the MCP result, and the final response. Search defaults to K = 3 when the model omits `top_k`. [Module 3 run evidence](evidence/module-3/README.md)
