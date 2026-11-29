@@ -1,0 +1,47 @@
+$ RAG_DEBUG=1 uv run --locked python -u -m client.main (one question, then quit)
+=== MCP RAG client ===
+LLM: qwen3:1.7b
+Type 'quit' to leave.
+
+[DEBUG] MCP server starting
+[DEBUG] ChromaDB path: /workspace/Knowledge-Assistant-Bot/chroma_db
+[Trace] MCP session initialized
+{"server": "rag-search-server", "protocol": "2025-11-25"}
+[1] Connected to the MCP server
+[2] Tools reported by the server: ['search', 'list_documents', 'get_document']
+[Trace] Discovered tool schemas passed to the Ollama SDK
+[{"type": "function", "function": {"name": "search", "description": "\nSearch the documents of a cafe called The Wandering Kettle.\n\nUse this to answer questions about the menu, prices, opening hours,\nlocation, wifi and power sockets, allergies and dietary options, the\nstaff handbook, and the history of the shop.\n\nArgs:\n    query: What to search for, e.g. \"opening hours\" or \"can I bring a dog\"\n    top_k: Maximum number of matches to return. Omit to use the schema default.\n\nReturns:\n    The matching passages, with the source file name and distance score.\n", "parameters": {"properties": {"query": {"title": "Query", "type": "string"}, "top_k": {"default": 3, "title": "Top K", "type": "integer"}}, "required": ["query"], "type": "object", "title": "searchArguments"}}}, {"type": "function", "function": {"name": "list_documents", "description": "\nList the names of the document files that can be searched.\n\nUse this when the question is about what information is available,\nnot about the contents of the cafe documents.\n\nReturns:\n    The file names, one per line.\n", "parameters": {"properties": {}, "type": "object", "title": "list_documentsArguments"}}}, {"type": "function", "function": {"name": "get_document", "description": "\nReturn one document file in full, by its exact file name.\n\nUse this when the file name is already known, for example from\nsearch or list_documents. To find something by meaning, use search instead.\n\nArgs:\n    name: The file name, e.g. \"faq.txt\"\n\nReturns:\n    The whole text of that file.\n", "parameters": {"properties": {"name": {"title": "Name", "type": "string"}}, "required": ["name"], "type": "object", "title": "get_documentArguments"}}}]
+[3] Converted the tool definitions for the LLM
+
+From here on, every question is sent to the LLM along with the tools.
+
+Question: [Trace] User question
+"Does the café sell gift cards?"
+  -> sending the question and the tools to the LLM...
+[Trace] Ollama decision
+{"content": "", "tool_calls": [{"function": {"name": "search", "arguments": {"query": "gift cards", "top_k": 1}}}]}
+  -> tool call: search({'query': 'gift cards', 'top_k': 1})
+[Trace] Application invokes MCP tools/call
+{"name": "search", "arguments": {"query": "gift cards", "top_k": 1}}
+[DEBUG] search() called with query='gift cards', top_k=1
+[11/29/26 08:01:23] INFO     No modules.json found for             model.py:1011
+                             /workspace/Knowledge-Assistant-Bot/.l              
+                             ocal/multilingual-e5-small-fp16,                   
+                             initializing a new                                 
+                             SentenceTransformer model.                         
+[DEBUG] opened collection 'documents' at /workspace/Knowledge-Assistant-Bot/chroma_db
+[DEBUG] ChromaDB query: collection='documents', query_texts=['query: gift cards'], n_results=1
+Batches:   0%|          | 0/1 [00:00<?, ?it/s]Batches: 100%|██████████| 1/1 [00:00<00:00, 77.77it/s]
+[DEBUG] ranked sources: [('faq.txt', 0.1875)]
+[Trace] MCP tools/call result
+{"is_error": false, "content": [{"type": "text", "text": "[1] source: faq.txt (distance: 0.19)\n\nThe Wandering Kettle - Questions We Get Asked\n\nCAN I STAY AND WORK?\n\nYes, on most days. We ask for one order every ninety minutes, and we ask you\nto move to a smaller table if the room fills up. On Friday and Saturday after\nsix in the evening we put the laptops away and the room becomes a place for\nconversation instead.\n\nIS THERE WIRELESS INTERNET?\n\nYes. The network is called kettle-guest and the password is printed on the\nback of the paper coaster under your cup. It changes every month.\n\nPOWER OUTLETS\n\nThere are six sockets along the window bench and two more beside the shelf of\nsecondhand books. The four small tables in the middle of the room have none,\nwhich is deliberate.\n\nDO YOU TAKE RESERVATIONS?\n\nNot for one or two people. For groups of five or more, send a message the day\nbefore and we will hold the long table by the window.\n\nPAYMENT\n\nCash, all the usual contactless cards, and the two common QR payment apps.\nWe do not accept cheques or foreign currency. There is no minimum spend for\ncard payment and we do not add a service charge.\n\nANIMALS\n\nDogs are welcome on the small terrace at the top of the stairs, but not\ninside the room itself. There is a water bowl by the terrace door. Assistance\nanimals are welcome anywhere.\n\nCHILDREN\n\nVery welcome. We have two high chairs and a box of wooden blocks under the\nbook shelf. We do not have a changing table.\n\nTAKEAWAY\n\nEverything on the drink menu can go in a paper cup. Bring your own container\nand we take 50 cents off. We stopped offering plastic lids in 2023.\n\nLOST PROPERTY\n\nAnything left behind is kept in a crate behind the counter for one month.\nUmbrellas, mostly.\n\n"}]}
+  -> asking the LLM to select a supporting section...
+[Trace] Ollama passage selection
+"{\n\n\"passage\" : \"none\" }"
+
+[Answer]
+The available café documents don't say.
+
+Question: Bye.
+
+Exit status: 0

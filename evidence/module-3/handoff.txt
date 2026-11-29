@@ -1,0 +1,150 @@
+74a27e8a9803178af0e03336c80f8453137df3d5
+040000 tree 339934fcfbebc5898fe95c17596fdce6d4d0c463	evidence/module-2
+040000 tree 4c00c4fc6e5a5ea81d06f1958434152710035615	src/server
+Python 3.14.10
+chroma_db/chroma.sqlite3 absent; building the persistent index
+=== Indexing ===
+Documents: /workspace/Knowledge-Assistant-Bot/data/documents
+ChromaDB:  /workspace/Knowledge-Assistant-Bot/chroma_db
+
+[1] Reading the text files
+  read: allergens.txt (1618 chars)
+  read: faq.txt (1642 chars)
+  read: hours_access.txt (1277 chars)
+  read: menu_drinks.txt (1397 chars)
+  read: menu_food.txt (1199 chars)
+  read: staff_handbook.txt (1693 chars)
+  read: story.txt (1545 chars)
+  -> 7 files read
+
+[2] Opening ChromaDB
+  created collection 'documents'
+  embedding model: /workspace/Knowledge-Assistant-Bot/.local/multilingual-e5-small-fp16 | distance: cosine
+
+[3] Embedding with prefix 'passage: ' and storing
+  allergens.txt: 1618 chars
+  faq.txt: 1642 chars
+  hours_access.txt: 1277 chars
+  menu_drinks.txt: 1397 chars
+  menu_food.txt: 1199 chars
+  staff_handbook.txt: 1693 chars
+  story.txt: 1545 chars
+  read back allergens.txt: 384 dimensions, metadata={'source': 'allergens.txt'}
+
+=== Done: 7 records indexed ===
+=== Indexing ===
+Documents: /workspace/Knowledge-Assistant-Bot/data/documents
+ChromaDB:  /workspace/Knowledge-Assistant-Bot/chroma_db
+
+[1] Reading the text files
+  read: allergens.txt (1618 chars)
+  read: faq.txt (1642 chars)
+  read: hours_access.txt (1277 chars)
+  read: menu_drinks.txt (1397 chars)
+  read: menu_food.txt (1199 chars)
+  read: staff_handbook.txt (1693 chars)
+  read: story.txt (1545 chars)
+  -> 7 files read
+
+[2] Opening ChromaDB
+  created collection 'document_sections'
+  embedding model: /workspace/Knowledge-Assistant-Bot/.local/multilingual-e5-small-fp16 | distance: cosine
+
+[3] Embedding with prefix 'passage: ' and storing
+  allergens.txt::PLEASE TELL US::1: 198 chars
+  allergens.txt::WITHOUT MILK::1: 376 chars
+  allergens.txt::WITHOUT WHEAT::1: 209 chars
+  allergens.txt::NUTS::1: 257 chars
+  allergens.txt::WITHOUT ANIMAL PRODUCTS::1: 232 chars
+  allergens.txt::EGGS::1: 137 chars
+  allergens.txt::A NOTE ON THE KITCHEN::1: 196 chars
+  faq.txt::CAN I STAY AND WORK?::1: 322 chars
+  faq.txt::IS THERE WIRELESS INTERNET?::1: 169 chars
+  faq.txt::POWER OUTLETS::1: 190 chars
+  faq.txt::DO YOU TAKE RESERVATIONS?::1: 158 chars
+  faq.txt::PAYMENT::1: 208 chars
+  faq.txt::ANIMALS::1: 188 chars
+  faq.txt::CHILDREN::1: 129 chars
+  faq.txt::TAKEAWAY::1: 154 chars
+  faq.txt::LOST PROPERTY::1: 107 chars
+  hours_access.txt::WHEN WE ARE OPEN::1: 478 chars
+  hours_access.txt::WHERE WE ARE::1: 212 chars
+  hours_access.txt::GETTING HERE::1: 266 chars
+  hours_access.txt::PARKING AND BICYCLES::1: 314 chars
+  menu_drinks.txt::ESPRESSO BAR::1: 496 chars
+  menu_drinks.txt::BREWED COFFEE::1: 408 chars
+  menu_drinks.txt::TEA AND OTHER THINGS::1: 488 chars
+  menu_food.txt::ALL DAY PLATES::1: 427 chars
+  menu_food.txt::SANDWICHES::1: 317 chars
+  menu_food.txt::PASTRY CASE::1: 450 chars
+  staff_handbook.txt::OPENING::1: 604 chars
+  staff_handbook.txt::CLOSING::1: 402 chars
+  staff_handbook.txt::SHIFTS::1: 290 chars
+  staff_handbook.txt::WHAT TO WEAR::1: 142 chars
+  staff_handbook.txt::IF SOMETHING BREAKS::1: 246 chars
+  story.txt::THE OWNER::1: 483 chars
+  story.txt::THE NAME::1: 279 chars
+  story.txt::THE ROASTING::1: 444 chars
+  story.txt::THE NEIGHBOURHOOD::1: 332 chars
+  read back allergens.txt::PLEASE TELL US::1: 384 dimensions, metadata={'source': 'allergens.txt', 'heading': 'PLEASE TELL US'}
+
+=== Done: 35 records indexed ===
+Whole-file IDs (7): allergens.txt, faq.txt, hours_access.txt, menu_drinks.txt, menu_food.txt, staff_handbook.txt, story.txt
+Opened documents (7 records) from /workspace/Knowledge-Assistant-Bot/chroma_db
+Embedding 'query: I have a severe nut allergy. Can the café guarantee the pastries are safe?'; ranking by cosine, K=3
+  [1] allergens.txt | id='allergens.txt' | distance=0.15608191 | 1618 chars
+  [2] menu_drinks.txt | id='menu_drinks.txt' | distance=0.18340367 | 1397 chars
+  [3] staff_handbook.txt | id='staff_handbook.txt' | distance=0.19642496 | 1693 chars
+Read back 'allergens.txt': 384 dimensions, metadata={'source': 'allergens.txt'}, prefix='passage: '
+The Wandering Kettle - Ingredients and Dietary Notes
+
+PLEASE TELL US
+
+Tell the person at the register before you order. The kitchen is small and we
+would rather adjust a dish than apologise for one.
+
+WITHOUT MILK
+
+Oat milk and soy milk are both available at no extra charge, and every
+espresso drink can be made with either. The thick drinking chocolate is made
+with dairy and cannot be changed, because the recipe depends on it.
+
+The banana bread and the lemon poppy seed cake both contain butter. The
+roasted vegetable sandwich and the rice porridge contain no dairy at all.
+
+WITHOUT WHEAT
+
+We have no gluten free bread. The rice porridge and the soup of the day are
+usually safe, but the soup sometimes uses a stock that contains barley, so ask
+on the day. Pastries all contain wheat.
+
+NUTS
+
+Almond croissants are made with almond paste and are handled on the same
+surface as the other pastries. If a nut allergy is severe, we cannot promise
+that any item from the pastry case is free of traces.
+
+We do not use peanuts anywhere in the kitchen.
+
+WITHOUT ANIMAL PRODUCTS
+
+Fully plant based at the moment: the roasted vegetable and hummus sandwich,
+the mushroom toast if we leave off the butter, the rice porridge, and the
+yuzu soda. Most days the soup is as well, but not always.
+
+EGGS
+
+Egg salad and the scrambled eggs are the obvious ones. The croissant and the
+cinnamon roll are brushed with egg wash before baking.
+
+A NOTE ON THE KITCHEN
+
+One preparation surface, one oven, one small sink. Everything is handled near
+everything else, so we cannot describe any item as free from traces of the
+things listed above.
+
+Whole-file lookup by returned source 'allergens.txt' matches the original (1618 chars)
+
+$ uv run --locked python (read stored HNSW configuration)
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/199 [00:01<00:54,  3.53it/s]Loading weights: 100%|██████████| 199/199 [00:01<00:00, 139.38it/s]
+Persisted HNSW space: cosine

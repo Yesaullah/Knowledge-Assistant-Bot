@@ -1,0 +1,15 @@
+Decoded the full 410.521333 s video with 14 chapters.
+A1: clean frame at 17.5s, narration -14.1 dBFS average, -1.9 dBFS peak.
+A2: clean frame at 50.6s, narration -14.3 dBFS average, -1.9 dBFS peak.
+A3: clean frame at 79.7s, narration -14.5 dBFS average, -2.0 dBFS peak.
+B1: clean frame at 107.4s, narration -14.0 dBFS average, -1.9 dBFS peak.
+B2: clean frame at 137.2s, narration -14.6 dBFS average, -2.4 dBFS peak.
+C1: clean frame at 168.2s, narration -14.5 dBFS average, -2.0 dBFS peak.
+C2: clean frame at 199.8s, narration -14.4 dBFS average, -2.1 dBFS peak.
+C3: clean frame at 232.6s, narration -14.4 dBFS average, -2.4 dBFS peak.
+D1: clean frame at 264.6s, narration -14.1 dBFS average, -1.9 dBFS peak.
+D2: clean frame at 292.6s, narration -14.7 dBFS average, -1.8 dBFS peak.
+D3: clean frame at 321.4s, narration -14.6 dBFS average, -2.5 dBFS peak.
+D4: clean frame at 351.0s, narration -14.2 dBFS average, -2.4 dBFS peak.
+D5: clean frame at 374.3s, narration -14.4 dBFS average, -2.6 dBFS peak.
+D6: clean frame at 397.2s, narration -13.7 dBFS average, -1.9 dBFS peak.

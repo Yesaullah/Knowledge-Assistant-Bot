@@ -1,0 +1,89 @@
+$ uv run --locked python -u -m server.indexer
+=== Indexing ===
+Documents: /workspace/module5-clean/data/documents
+ChromaDB:  /workspace/module5-clean/chroma_db
+
+[1] Reading the text files
+  read: allergens.txt (1618 chars)
+  read: faq.txt (1642 chars)
+  read: hours_access.txt (1277 chars)
+  read: menu_drinks.txt (1397 chars)
+  read: menu_food.txt (1199 chars)
+  read: staff_handbook.txt (1693 chars)
+  read: story.txt (1545 chars)
+  -> 7 files read
+
+[2] Opening ChromaDB
+  created collection 'documents'
+  embedding model: /workspace/module5-clean/.local/multilingual-e5-small-fp16 | distance: cosine
+
+[3] Embedding with prefix 'passage: ' and storing
+  allergens.txt: 1618 chars
+  faq.txt: 1642 chars
+  hours_access.txt: 1277 chars
+  menu_drinks.txt: 1397 chars
+  menu_food.txt: 1199 chars
+  staff_handbook.txt: 1693 chars
+  story.txt: 1545 chars
+  read back allergens.txt: 384 dimensions, metadata={'source': 'allergens.txt'}
+
+=== Done: 7 records indexed ===
+=== Indexing ===
+Documents: /workspace/module5-clean/data/documents
+ChromaDB:  /workspace/module5-clean/chroma_db
+
+[1] Reading the text files
+  read: allergens.txt (1618 chars)
+  read: faq.txt (1642 chars)
+  read: hours_access.txt (1277 chars)
+  read: menu_drinks.txt (1397 chars)
+  read: menu_food.txt (1199 chars)
+  read: staff_handbook.txt (1693 chars)
+  read: story.txt (1545 chars)
+  -> 7 files read
+
+[2] Opening ChromaDB
+  created collection 'document_sections'
+  embedding model: /workspace/module5-clean/.local/multilingual-e5-small-fp16 | distance: cosine
+
+[3] Embedding with prefix 'passage: ' and storing
+  allergens.txt::PLEASE TELL US::1: 198 chars
+  allergens.txt::WITHOUT MILK::1: 376 chars
+  allergens.txt::WITHOUT WHEAT::1: 209 chars
+  allergens.txt::NUTS::1: 257 chars
+  allergens.txt::WITHOUT ANIMAL PRODUCTS::1: 232 chars
+  allergens.txt::EGGS::1: 137 chars
+  allergens.txt::A NOTE ON THE KITCHEN::1: 196 chars
+  faq.txt::CAN I STAY AND WORK?::1: 322 chars
+  faq.txt::IS THERE WIRELESS INTERNET?::1: 169 chars
+  faq.txt::POWER OUTLETS::1: 190 chars
+  faq.txt::DO YOU TAKE RESERVATIONS?::1: 158 chars
+  faq.txt::PAYMENT::1: 208 chars
+  faq.txt::ANIMALS::1: 188 chars
+  faq.txt::CHILDREN::1: 129 chars
+  faq.txt::TAKEAWAY::1: 154 chars
+  faq.txt::LOST PROPERTY::1: 107 chars
+  hours_access.txt::WHEN WE ARE OPEN::1: 478 chars
+  hours_access.txt::WHERE WE ARE::1: 212 chars
+  hours_access.txt::GETTING HERE::1: 266 chars
+  hours_access.txt::PARKING AND BICYCLES::1: 314 chars
+  menu_drinks.txt::ESPRESSO BAR::1: 496 chars
+  menu_drinks.txt::BREWED COFFEE::1: 408 chars
+  menu_drinks.txt::TEA AND OTHER THINGS::1: 488 chars
+  menu_food.txt::ALL DAY PLATES::1: 427 chars
+  menu_food.txt::SANDWICHES::1: 317 chars
+  menu_food.txt::PASTRY CASE::1: 450 chars
+  staff_handbook.txt::OPENING::1: 604 chars
+  staff_handbook.txt::CLOSING::1: 402 chars
+  staff_handbook.txt::SHIFTS::1: 290 chars
+  staff_handbook.txt::WHAT TO WEAR::1: 142 chars
+  staff_handbook.txt::IF SOMETHING BREAKS::1: 246 chars
+  story.txt::THE OWNER::1: 483 chars
+  story.txt::THE NAME::1: 279 chars
+  story.txt::THE ROASTING::1: 444 chars
+  story.txt::THE NEIGHBOURHOOD::1: 332 chars
+  read back allergens.txt::PLEASE TELL US::1: 384 dimensions, metadata={'source': 'allergens.txt', 'heading': 'PLEASE TELL US'}
+
+=== Done: 35 records indexed ===
+
+Exit status: 0

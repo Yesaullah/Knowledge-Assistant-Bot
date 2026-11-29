@@ -1,0 +1,24 @@
+$ Ollama model layer SHA-256
+.local/qwen-model-layer.tar.gz: OK
+
+$ qwen3:1.7b manifest SHA-256
+.local/ollama-models/manifests/registry.ollama.ai/library/qwen3/1.7b: OK
+
+$ Manifest blob SHA-256
+.local/ollama-models/blobs/sha256-517ccaff02fe9f99718ab2f478e611aa2813c36263eeed86c2427bc122d14ad8: OK
+.local/ollama-models/blobs/sha256-3d0b790534fe4b79525fc3692950408dca41171676ed7e21db57af5c65ef6ab6: OK
+.local/ollama-models/blobs/sha256-ae370d884f108d16e7cc8fd5259ebc5773a0afa6e078b11f4ed7e39a27e0dfc4: OK
+.local/ollama-models/blobs/sha256-d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12: OK
+.local/ollama-models/blobs/sha256-cff3f395ef3756ab63e58b0ad1b32bb6f802905cae1472e6a12034e4246fbbdb: OK
+
+$ curl -fsS http://127.0.0.1:11434/api/version
+{"version":"0.40.19"}
+$ ollama list
+NAME          ID              SIZE      MODIFIED      
+qwen3:1.7b    8f68893c685c    1.4 GB    10 months ago    
+
+$ Ollama generation smoke test after extracting the CPU runner
+{
+  "response": "Hello! How can I help you today? 😊",
+  "done": true
+}

@@ -1,0 +1,24 @@
+$ uv run --locked pytest -ra tests/test_agent.py tests/test_client.py tests/test_indexer.py tests/test_mcp_server.py tests/test_integration.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.1.1, pluggy-1.6.0
+rootdir: /workspace/module5-clean
+configfile: pyproject.toml
+plugins: anyio-4.14.2, asyncio-1.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 36 items
+
+tests/test_agent.py ................                                     [ 44%]
+tests/test_client.py ......                                              [ 61%]
+tests/test_indexer.py ....                                               [ 72%]
+tests/test_mcp_server.py ........                                        [ 94%]
+tests/test_integration.py ..                                             [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128
+  /workspace/module5-clean/.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(f):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 36 passed, 1 warning in 26.89s ========================
+
+Exit status: 0
