@@ -1,0 +1,24 @@
+$ docker compose exec -T ollama ollama pull qwen3:1.7b
+Error: something went wrong, please see the ollama server logs for details
+$ curl -fsS https://registry.ollama.ai/v2/library/qwen3/manifests/1.7b
+curl: (22) The requested URL returned error: 403
+Cached model artifact layer from sinanozel/ollama.0.15.2:qwen3-1.7b
+0fd77050f93f70a4c02e7cc16e58be953aac475285788ec8320b3a6fd8ca25c2  /tmp/kettle-qwen-cache.tar.gz
+qwen3:1.7b manifest SHA256 8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7 matches the published model ID
+Verified application/vnd.docker.container.image.v1+json: sha256:517ccaff02fe9f99718ab2f478e611aa2813c36263eeed86c2427bc122d14ad8 (487 bytes)
+Verified application/vnd.ollama.image.model: sha256:3d0b790534fe4b79525fc3692950408dca41171676ed7e21db57af5c65ef6ab6 (1359279776 bytes)
+Verified application/vnd.ollama.image.template: sha256:ae370d884f108d16e7cc8fd5259ebc5773a0afa6e078b11f4ed7e39a27e0dfc4 (1723 bytes)
+Verified application/vnd.ollama.image.license: sha256:d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12 (11338 bytes)
+Verified application/vnd.ollama.image.params: sha256:cff3f395ef3756ab63e58b0ad1b32bb6f802905cae1472e6a12034e4246fbbdb (120 bytes)
+
+$ docker compose exec -T -e OLLAMA_HOST=http://127.0.0.1:11434 ollama ollama list
+NAME          ID              SIZE      MODIFIED       
+qwen3:1.7b    8f68893c685c    1.4 GB    56 seconds ago    
+
+$ GET /api/version
+{"version":"0.40.19"}
+$ POST /api/generate (qwen3:1.7b, "Say hi in three words.")
+{"model": "qwen3:1.7b", "response": "Hi! \ud83c\udf1f", "done": true, "done_reason": "stop", "eval_count": 6}
+
+$ POST /api/chat (qwen3:1.7b, get_opening_hours tool, Sunday)
+{"model": "qwen3:1.7b", "done": true, "tool_calls": [{"id": "call_g1avbwso", "function": {"index": 0, "name": "get_opening_hours", "arguments": {"day": "Sunday"}}}]}

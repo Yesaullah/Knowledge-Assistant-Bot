@@ -1,0 +1,330 @@
+Bytecode compiled 14804 files in 624ms
+FFF...............                                                       [100%]
+=================================== FAILURES ===================================
+__________________________ test_basic_add_and_search ___________________________
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:101: in map_httpcore_exceptions
+    yield
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/connection_pool.py:256: in handle_request
+    raise exc from None
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/http_proxy.py:297: in handle_request
+    raise ProxyError(msg)
+E   httpcore.ProxyError: 403 Forbidden
+
+The above exception was the direct cause of the following exception:
+/workspace/Knowledge-Assistant-Bot/tests/test_chromadb.py:26: in test_basic_add_and_search
+    ???
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:308: in _download_model_if_not_exists
+    self._download(
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:331: in wrapped_f
+    return copy(f, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:470: in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:371: in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:393: in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py:447: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:473: in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:107: in _download
+    with httpx.stream("GET", url) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_api.py:159: in stream
+    with client.stream(
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:868: in stream
+    response = self.send(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:914: in send
+    response = self._send_handling_auth(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:249: in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:118: in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+E   httpx.ProxyError: 403 Forbidden in add.
+---------------------------- Captured stdout setup -----------------------------
+
+Initializing test DB: building the index from /workspace/data/documents
+=== Indexing ===
+Documents: /workspace/data/documents
+ChromaDB:  /tmp/pytest-of-root/pytest-0/chroma_db0
+
+[1] Reading the text files
+  read: allergens.txt (1618 chars)
+  read: faq.txt (1642 chars)
+  read: hours_access.txt (1277 chars)
+  read: menu_drinks.txt (1397 chars)
+  read: menu_food.txt (1199 chars)
+  read: staff_handbook.txt (1693 chars)
+  read: story.txt (1545 chars)
+  -> 7 files read
+
+[2] Opening ChromaDB
+  created collection 'documents'
+  embedding model: /workspace/.local/multilingual-e5-small-fp16 | distance: cosine
+
+[3] Embedding with prefix 'passage: ' and storing
+  allergens.txt: 1618 chars
+  faq.txt: 1642 chars
+  hours_access.txt: 1277 chars
+  menu_drinks.txt: 1397 chars
+  menu_food.txt: 1199 chars
+  staff_handbook.txt: 1693 chars
+  story.txt: 1545 chars
+  read back allergens.txt: 384 dimensions, metadata={'source': 'allergens.txt'}
+
+=== Done: 7 records indexed ===
+_______________________ test_get_filename_from_metadata ________________________
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:101: in map_httpcore_exceptions
+    yield
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/connection_pool.py:256: in handle_request
+    raise exc from None
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/http_proxy.py:297: in handle_request
+    raise ProxyError(msg)
+E   httpcore.ProxyError: 403 Forbidden
+
+The above exception was the direct cause of the following exception:
+/workspace/Knowledge-Assistant-Bot/tests/test_chromadb.py:65: in test_get_filename_from_metadata
+    ???
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:308: in _download_model_if_not_exists
+    self._download(
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:331: in wrapped_f
+    return copy(f, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:470: in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:371: in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:393: in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py:447: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:473: in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:107: in _download
+    with httpx.stream("GET", url) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_api.py:159: in stream
+    with client.stream(
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:868: in stream
+    response = self.send(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:914: in send
+    response = self._send_handling_auth(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:249: in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:118: in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+E   httpx.ProxyError: 403 Forbidden in add.
+_________________________ test_search_real_text_files __________________________
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:101: in map_httpcore_exceptions
+    yield
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/connection_pool.py:256: in handle_request
+    raise exc from None
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+/opt/venv/lib/python3.14/site-packages/httpcore/_sync/http_proxy.py:297: in handle_request
+    raise ProxyError(msg)
+E   httpcore.ProxyError: 403 Forbidden
+
+The above exception was the direct cause of the following exception:
+/workspace/Knowledge-Assistant-Bot/tests/test_chromadb.py:107: in test_search_real_text_files
+    ???
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+/opt/venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:308: in _download_model_if_not_exists
+    self._download(
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:331: in wrapped_f
+    return copy(f, *args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:470: in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:371: in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:393: in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py:447: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/opt/venv/lib/python3.14/site-packages/tenacity/__init__.py:473: in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:107: in _download
+    with httpx.stream("GET", url) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_api.py:159: in stream
+    with client.stream(
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:868: in stream
+    response = self.send(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:914: in send
+    response = self._send_handling_auth(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:249: in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.local/share/uv/python/cpython-3.14.10-linux-x86_64-gnu/lib/python3.14/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+/opt/venv/lib/python3.14/site-packages/httpx/_transports/default.py:118: in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+E   httpx.ProxyError: 403 Forbidden in add.
+----------------------------- Captured stdout call -----------------------------
+Files found: ['hours_access.txt', 'story.txt', 'allergens.txt', 'menu_drinks.txt', 'staff_handbook.txt', 'menu_food.txt', 'faq.txt']
+=============================== warnings summary ===============================
+../opt/venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128
+  /opt/venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(f):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_chromadb.py::test_basic_add_and_search - httpx.ProxyError: ...
+FAILED tests/test_chromadb.py::test_get_filename_from_metadata - httpx.ProxyE...
+FAILED tests/test_chromadb.py::test_search_real_text_files - httpx.ProxyError...
+3 failed, 15 passed, 1 warning in 34.72s

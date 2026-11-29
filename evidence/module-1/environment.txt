@@ -1,0 +1,21 @@
+$ git rev-parse HEAD
+$ uv run --locked python --version
+8d5093bef59ebc7049aef1338f01428a0ecd546e
+Python 3.14.10
+$ uv run --locked pytest (excerpt from the unmodified starter)
+ImportError while loading conftest '/tmp/kettle-starter/tests/conftest.py'.
+E   httpx.ProxyError: 403 Forbidden
+$ uv run --locked python steps/01_chromadb.py (excerpt from the unmodified starter)
+[1] Read 7 files from /tmp/kettle-starter/data/documents
+httpx.ProxyError: 403 Forbidden
+$ docker compose build app (excerpt from the initial default build)
+#13 0.610   cause: invalid peer certificate: UnknownIssuer
+$ docker build --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -f /tmp/kettle.Dockerfile -t knowledge-assistant-bot-app . (excerpt)
+#15 exporting layers 27.2s done
+#15 writing image sha256:3e52d405f08dca165972ab8a9b26dcf253f1707ec3ce7ae3120a41ab10257eec done
+#15 naming to docker.io/library/knowledge-assistant-bot-app done
+#15 DONE 27.2s
+$ docker compose up --no-build -d app
+SERVICE   STATE
+app       running
+ollama    running

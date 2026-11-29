@@ -1,0 +1,32 @@
+$ docker compose version
+Docker Compose version v2.40.3
+$ docker compose config --quiet
+$ docker compose ps
+SERVICE   IMAGE                         STATE
+app       knowledge-assistant-bot-app   running
+ollama    ollama/ollama:latest          running
+$ docker compose exec -T app uv run --locked python --version
+Python 3.14.10
+$ uv --version
+uv 0.13.9 (x86_64-unknown-linux-gnu)
+Starter checkout
+8d5093bef59ebc7049aef1338f01428a0ecd546e Tsuyoshi Ishii (docs: point readers at the published site)
+All seven files compare byte-for-byte with the upstream revision
+3ffa012c511f3a1ec9719a7118bd9d3b67133794bdbda8cef5400ccea59fbecc  data/documents/allergens.txt
+a750550cc5f657465e2961f55bd8728ee70b88f0c8959d0297be29ee5cf495be  data/documents/faq.txt
+8c3a289111c66e9eecfca21afc93c83b0281a8c65f700844500b8f0a0bca49cc  data/documents/hours_access.txt
+902701c4bc91b6e8d55c04e8fb7c18bcd16ac8a4c746352ce4b1d7c72e58f643  data/documents/menu_drinks.txt
+7a5cb992eac1e75c305f3837cb13c70c1a6712c9bf2b3c1ea48603dc05a11ef2  data/documents/menu_food.txt
+7cab06ec842b690e4d3c97202d2014c5657ffd5348fd9a04d68c5629542298f6  data/documents/staff_handbook.txt
+f10f97160f5b3be98977dc00397a8e0718d78fcc399a20fc0b83be23a8672041  data/documents/story.txt
+Pinned dependency lock compares byte-for-byte with the starter
+0214ed3f5ca76b66f8375d686080fbdad84d26ec8cfbbf3cd2c9e1d765387056  uv.lock
+Verified FP16 E5 release assets
+config.json: OK
+model.safetensors: OK
+tokenizer.json: OK
+69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959  config.json
+0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39  tokenizer.json
+9a3669084ca38d663e84564ce4fc9b3bad75a065b64ee7cbf472b5052148b270  model.safetensors
+$ rg -inF battery data/documents/*.txt
+rg exit 1
