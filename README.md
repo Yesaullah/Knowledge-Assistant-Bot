@@ -224,3 +224,50 @@ uv run --locked pytest -v tests/test_agent.py tests/test_client.py tests/test_in
 `client.agent` gives Ollama the discovered tools and the accumulated history on each turn. Python validates each chosen action against its MCP input schema, invokes it over stdio, and adds the action and observation to history. When Ollama proposes an answer, the next decision reviews the observed passages. The model can seek more evidence or select exact passage IDs and name unresolved details. The client renders those passages verbatim with source filenames. Repeated successful requests get feedback pointing to the existing result. Reviews, repeats, invalid decisions, and tool errors use the same eight-iteration budget. An exhausted run prints `Incomplete` and exits with status 1. The Module 3 command, `uv run --locked python -m client.main`, uses one tool decision, at most one MCP call, and a separate source-passage selection without tools.
 
 See the [Module 4 handoff](evidence/module-4/README.md) for the live traces, source check, runtime settings, test results, and an observed limitation.
+
+## Module 5 submission and native verification
+
+The submission includes the [four-page report](submission/knowledge-assistant-report.pdf), [narrated demo](submission/knowledge-assistant-demo.mp4), [assignment coverage map](submission/assignment-coverage.md), and [recording script](submission/recording-script.md). The [clean-checkout evidence](evidence/module-5/README.md) records the baseline commit, model IDs, actual results, and known MiniLM failures.
+
+Use Bash from a fresh checkout, with Git, `uv`, `curl`, and Ollama installed. The sequence below uses native Python and a local Ollama service. It keeps the Python installation and package cache in the ignored project directory. On a managed machine that uses a proxy CA, `UV_SYSTEM_CERTS=true` lets uv use the system certificate store.
+
+```bash
+export UV_CACHE_DIR="$PWD/.local/uv-cache" UV_PYTHON_INSTALL_DIR="$PWD/.local/python"
+export UV_SYSTEM_CERTS=true OMP_NUM_THREADS=2
+uv sync --locked
+```
+
+To match the measured rankings, download and checksum the [FP16 E5 snapshot](#reproduce-the-recorded-run-with-the-local-fp16-model) and export `RAG_EMBEDDING_MODEL_PATH` in this terminal before building or running tests. Configure the model once and reuse the same setting and database path for every retrieval and MCP command. The Step 1 database is in memory. The indexer builds both persistent collections, so run it before Steps 2–4.
+
+```bash
+uv run --locked python -u steps/01_chromadb.py
+uv run --locked python -u -m server.indexer
+uv run --locked python -u tools/evaluate_retrieval.py verify
+uv run --locked python -u tools/evaluate_retrieval.py verify --collection document_sections
+uv run --locked python -u tools/evaluate_retrieval.py evaluate
+RAG_DEBUG=1 uv run --locked python -u steps/02_mcp_raw.py --full
+RAG_DEBUG=1 uv run --locked python -u steps/03_mcp_sdk.py
+```
+
+Start Ollama in a separate terminal, then pull and check `qwen3:1.7b` using the [Module 3 commands](#run-and-verify-module-3). If the registry or native Ollama runtime is blocked, the [checksum-verified Docker-hosted restore](evidence/module-4/README.md#ollama-setup-in-the-managed-workspace) supplies the same model. A native Ollama server needs a writable user directory for its runtime key, even if `OLLAMA_MODELS` points to a writable model store. For the Docker restore, extract the complete Ollama distribution, including `lib/ollama/llama-server`, and seed the model directory before starting the service.
+
+```bash
+export OLLAMA_HOST=http://127.0.0.1:11434 OLLAMA_MODEL=qwen3:1.7b
+curl -fsS "$OLLAMA_HOST/api/version"
+uv run --locked python -u steps/04_rag.py
+RAG_DEBUG=1 uv run --locked python -u -m client.main
+RAG_DEBUG=1 uv run --locked python -u -m client.agent \
+  'I’m planning to visit the café with my cat. Can I sit outside, what food options are available, and are there any allergy considerations I should know about?'
+RAG_DEBUG=1 uv run --locked python -u -m client.agent \
+  'Read menu_drinks.txt and tell me the price of a flat white.'
+```
+
+Use [Module 3’s six inputs](#run-and-verify-module-3) for the interactive client and enter `quit` to continue. Replay results can vary between runs. For the submitted final challenge answer, use the [corrected Module 4 capture](evidence/module-4/challenge-unconfirmed-fix.txt). Its rendered answer begins at `[Complete after 5 iterations]`.
+
+```bash
+uv run --locked pytest -ra tests/test_agent.py tests/test_client.py \
+  tests/test_indexer.py tests/test_mcp_server.py tests/test_integration.py
+uv run --locked pytest -ra
+```
+
+The three starter cases in `tests/test_chromadb.py` load ChromaDB's separate default ONNX MiniLM model. Chroma expects it under `~/.cache/chroma/onnx_models/all-MiniLM-L6-v2/` and downloads it from its S3 endpoint if needed. With that endpoint blocked or the cache unwritable, report those cases separately and use the focused command above to verify the E5-backed index, MCP and application paths.

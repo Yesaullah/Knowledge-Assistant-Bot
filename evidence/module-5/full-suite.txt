@@ -1,0 +1,228 @@
+$ uv run --locked pytest -ra
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.1.1, pluggy-1.6.0
+rootdir: /workspace/module5-clean
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.14.2, asyncio-1.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 39 items
+
+tests/test_agent.py ................                                     [ 41%]
+tests/test_chromadb.py FFF                                               [ 48%]
+tests/test_client.py ......                                              [ 64%]
+tests/test_indexer.py ....                                               [ 74%]
+tests/test_integration.py ..                                             [ 79%]
+tests/test_mcp_server.py ........                                        [100%]
+
+=================================== FAILURES ===================================
+__________________________ test_basic_add_and_search ___________________________
+
+    def test_basic_add_and_search():
+        """Confirm that data can be put into ChromaDB and searched"""
+    
+        # === 1. Create a ChromaDB client ===
+        # Use in-memory mode (no persistence) to keep it simple
+        client = chromadb.Client()
+    
+        # === 2. Create a collection (similar to a table) ===
+        collection = client.create_collection(name="test_cafe")
+    
+        # === 3. Add documents ===
+        # ChromaDB turns the text into vectors for us
+>       collection.add(
+            ids=["doc1", "doc2", "doc3"],  # unique IDs
+            documents=[
+                "Dogs are welcome on the small terrace.",
+                "We are closed every Wednesday for roasting.",
+                "Oat milk and soy milk are available at no extra charge.",
+            ],
+            metadatas=[  # extra information (file name and so on)
+                {"source": "faq.txt"},
+                {"source": "hours_access.txt"},
+                {"source": "allergens.txt"},
+            ],
+        )
+
+tests/test_chromadb.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:301: in _download_model_if_not_exists
+    os.makedirs(self.DOWNLOAD_PATH, exist_ok=True)
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:226: in makedirs
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/home/agent/.cache/chroma', mode = 511, exist_ok = True
+
+>   ???
+E   OSError: [Errno 30] Read-only file system: '/home/agent/.cache/chroma'
+
+<frozen os>:236: OSError
+_______________________ test_get_filename_from_metadata ________________________
+
+    def test_get_filename_from_metadata():
+        """Confirm that the file name (the source) can be read from a search result"""
+    
+        client = chromadb.Client()
+        collection = client.create_collection(name="test_metadata")
+    
+        # Metadata is stored together with the document when it is added
+>       collection.add(
+            ids=["1"],
+            documents=["The soup of the day is written on the slate by the register."],
+            metadatas=[{"source": "menu_food.txt", "topic": "soup"}],
+        )
+
+tests/test_chromadb.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:301: in _download_model_if_not_exists
+    os.makedirs(self.DOWNLOAD_PATH, exist_ok=True)
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:226: in makedirs
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/home/agent/.cache/chroma', mode = 511, exist_ok = True
+
+>   ???
+E   OSError: [Errno 30] Read-only file system: '/home/agent/.cache/chroma'
+
+<frozen os>:236: OSError
+_________________________ test_search_real_text_files __________________________
+
+    def test_search_real_text_files():
+        """Load the real files in data/documents/ and search them"""
+    
+        # Where the text files live
+        docs_dir = Path(__file__).parent.parent / "data" / "documents"
+    
+        if not docs_dir.exists():
+            print(f"Skipped: {docs_dir} does not exist")
+            return
+    
+        # Read the text files
+        txt_files = list(docs_dir.glob("*.txt"))
+        if not txt_files:
+            print("Skipped: there are no text files")
+            return
+    
+        print(f"Files found: {[f.name for f in txt_files]}")
+    
+        # Register them in ChromaDB
+        client = chromadb.Client()
+        collection = client.create_collection(name="real_docs")
+    
+        for i, txt_file in enumerate(txt_files):
+            content = txt_file.read_text(encoding="utf-8")
+>           collection.add(
+                ids=[f"doc_{i}"],
+                documents=[content],
+                metadatas=[{"source": txt_file.name}],
+            )
+
+tests/test_chromadb.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:301: in _download_model_if_not_exists
+    os.makedirs(self.DOWNLOAD_PATH, exist_ok=True)
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:226: in makedirs
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = '/home/agent/.cache/chroma', mode = 511, exist_ok = True
+
+>   ???
+E   OSError: [Errno 30] Read-only file system: '/home/agent/.cache/chroma'
+
+<frozen os>:236: OSError
+----------------------------- Captured stdout call -----------------------------
+Files found: ['menu_food.txt', 'hours_access.txt', 'allergens.txt', 'story.txt', 'menu_drinks.txt', 'faq.txt', 'staff_handbook.txt']
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128
+  /workspace/module5-clean/.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(f):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_chromadb.py::test_basic_add_and_search - OSError: [Errno 30...
+FAILED tests/test_chromadb.py::test_get_filename_from_metadata - OSError: [Er...
+FAILED tests/test_chromadb.py::test_search_real_text_files - OSError: [Errno ...
+=================== 3 failed, 36 passed, 1 warning in 27.63s ===================
+
+Exit status: 1
