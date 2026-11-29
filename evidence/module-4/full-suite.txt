@@ -1,0 +1,175 @@
+$ uv run --locked pytest -v -ra --tb=short
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.1.1, pluggy-1.6.0 -- /workspace/Knowledge-Assistant-Bot/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/Knowledge-Assistant-Bot
+configfile: pyproject.toml
+testpaths: tests
+plugins: asyncio-1.4.0, anyio-4.14.2
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 39 items
+
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls0-Unknown tool] PASSED [  2%]
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls1-'query' is a required property] PASSED [  5%]
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls2-Invalid arguments at query] PASSED [  7%]
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls3-Invalid arguments at top_k] PASSED [ 10%]
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls4-Return one JSON tool action] PASSED [ 12%]
+tests/test_agent.py::test_malformed_decisions_consume_an_iteration[{"tool": "search", "arguments": "flat white"}-must be a JSON object] PASSED [ 15%]
+tests/test_agent.py::test_malformed_decisions_consume_an_iteration[{"tool":-Return one JSON tool action] PASSED [ 17%]
+tests/test_agent.py::test_tool_errors_become_observations_and_agent_can_retry[failure0] PASSED [ 20%]
+tests/test_agent.py::test_tool_errors_become_observations_and_agent_can_retry[failure1] PASSED [ 23%]
+tests/test_agent.py::test_repeated_valid_or_invalid_calls_stop_at_eight[requested0-1] PASSED [ 25%]
+tests/test_agent.py::test_repeated_valid_or_invalid_calls_stop_at_eight[requested1-0] PASSED [ 28%]
+tests/test_agent.py::test_answer_stops_after_one_tool_and_history_includes_action_and_observation PASSED [ 30%]
+tests/test_agent.py::test_final_answers_require_lookup_and_passages_from_successful_results PASSED [ 33%]
+tests/test_agent.py::test_can_report_no_evidence_after_a_successful_lookup PASSED [ 35%]
+tests/test_agent.py::test_final_keeps_verbatim_passage_and_marks_unconfirmed_detail PASSED [ 38%]
+tests/test_agent.py::test_final_keeps_policy_menu_and_allergy_qualifications_even_if_model_omits_them PASSED [ 41%]
+tests/test_chromadb.py::test_basic_add_and_search FAILED                 [ 43%]
+tests/test_chromadb.py::test_get_filename_from_metadata FAILED           [ 46%]
+tests/test_chromadb.py::test_search_real_text_files FAILED               [ 48%]
+tests/test_client.py::TestToolConversion::test_mcp_to_ollama_format PASSED [ 51%]
+tests/test_client.py::test_selected_passage_keeps_its_source_and_qualification PASSED [ 53%]
+tests/test_client.py::test_no_supporting_passage_yields_uncertainty PASSED [ 56%]
+tests/test_client.py::test_valid_model_selection_takes_precedence_over_lexical_match PASSED [ 58%]
+tests/test_client.py::test_unique_matching_excerpt_is_used_when_model_abstains PASSED [ 61%]
+tests/test_client.py::test_direct_model_answer_is_not_presented_as_verified PASSED [ 64%]
+tests/test_indexer.py::test_load_text_files PASSED                       [ 66%]
+tests/test_indexer.py::test_index_documents PASSED                       [ 69%]
+tests/test_indexer.py::test_the_id_is_the_file_name PASSED               [ 71%]
+tests/test_indexer.py::test_section_rebuild_preserves_source_and_whole_file PASSED [ 74%]
+tests/test_integration.py::TestIntegration::test_full_flow_with_tool_call PASSED [ 76%]
+tests/test_integration.py::TestIntegration::test_search_returns_relevant_results PASSED [ 79%]
+tests/test_mcp_server.py::TestSearchTool::test_search_returns_results PASSED [ 82%]
+tests/test_mcp_server.py::TestSearchTool::test_search_finds_the_right_file PASSED [ 84%]
+tests/test_mcp_server.py::TestSearchTool::test_search_matches_on_meaning PASSED [ 87%]
+tests/test_mcp_server.py::TestSearchTool::test_search_default_top_k PASSED [ 89%]
+tests/test_mcp_server.py::TestSearchTool::test_search_no_results PASSED  [ 92%]
+tests/test_mcp_server.py::TestToolDefinition::test_list_tools PASSED     [ 94%]
+tests/test_mcp_server.py::TestToolDefinition::test_search_tool_has_description PASSED [ 97%]
+tests/test_mcp_server.py::TestToolDefinition::test_search_tool_input_schema PASSED [100%]
+
+=================================== FAILURES ===================================
+__________________________ test_basic_add_and_search ___________________________
+tests/test_chromadb.py:26: in test_basic_add_and_search
+    collection.add(
+.venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:301: in _download_model_if_not_exists
+    os.makedirs(self.DOWNLOAD_PATH, exist_ok=True)
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:236: in makedirs
+    ???
+E   OSError: [Errno 30] Read-only file system: '/home/agent/.cache/chroma'
+_______________________ test_get_filename_from_metadata ________________________
+tests/test_chromadb.py:65: in test_get_filename_from_metadata
+    collection.add(
+.venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:301: in _download_model_if_not_exists
+    os.makedirs(self.DOWNLOAD_PATH, exist_ok=True)
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:236: in makedirs
+    ???
+E   OSError: [Errno 30] Read-only file system: '/home/agent/.cache/chroma'
+_________________________ test_search_real_text_files __________________________
+tests/test_chromadb.py:107: in test_search_real_text_files
+    collection.add(
+.venv/lib/python3.14/site-packages/chromadb/api/models/Collection.py:109: in add
+    add_request = self._validate_and_prepare_add_request(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:103: in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:241: in _validate_and_prepare_add_request
+    add_embeddings = self._embed_record_set(record_set=add_records)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:736: in _embed_record_set
+    return self._embed(
+.venv/lib/python3.14/site-packages/chromadb/api/models/CollectionCommon.py:760: in _embed
+    return config_ef(input=input)
+           ^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:965: in __call__
+    return ONNXMiniLM_L6_V2()(input)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/api/types.py:865: in __call__
+    result = call(self, input)
+             ^^^^^^^^^^^^^^^^^
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:270: in __call__
+    self._download_model_if_not_exists()
+.venv/lib/python3.14/site-packages/chromadb/utils/embedding_functions/onnx_mini_lm_l6_v2.py:301: in _download_model_if_not_exists
+    os.makedirs(self.DOWNLOAD_PATH, exist_ok=True)
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:226: in makedirs
+    ???
+<frozen os>:236: in makedirs
+    ???
+E   OSError: [Errno 30] Read-only file system: '/home/agent/.cache/chroma'
+----------------------------- Captured stdout call -----------------------------
+Files found: ['faq.txt', 'allergens.txt', 'menu_drinks.txt', 'story.txt', 'staff_handbook.txt', 'hours_access.txt', 'menu_food.txt']
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128
+  /workspace/Knowledge-Assistant-Bot/.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(f):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_chromadb.py::test_basic_add_and_search - OSError: [Errno 30...
+FAILED tests/test_chromadb.py::test_get_filename_from_metadata - OSError: [Er...
+FAILED tests/test_chromadb.py::test_search_real_text_files - OSError: [Errno ...
+============= 3 failed, 36 passed, 1 warning in 164.32s (0:02:44) ==============
+
+Exit status: 1

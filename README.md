@@ -181,3 +181,46 @@ uv run --locked pytest -ra tests/test_client.py tests/test_indexer.py tests/test
 ```
 
 The client starts the Module 2 server over stdio and wraps the discovered MCP input schemas as Ollama function definitions. The client executes the first tool call Ollama requests and sends the returned text and original question to a second Ollama chat without tools. A decision without a tool call produces an uncertainty response. The synthesis prompt asks Ollama to ground its answer in the returned text and acknowledge insufficient evidence. Each question begins a fresh exchange. `RAG_DEBUG=1` shows the model's actual decision and arguments, the MCP result, and the final response. Search defaults to K = 3 when the model omits `top_k`. [Module 3 run evidence](evidence/module-3/README.md)
+
+## Run and verify Module 4
+
+From the repository root, use the [Module 3 setup](#run-and-verify-module-3) to sync the locked dependencies, select the same E5 snapshot, and start Ollama with `qwen3:1.7b`. If the model registry is blocked, use the [verified model restore](evidence/module-4/README.md#ollama-setup-in-the-managed-workspace). The following check builds the `documents` collection only when it is missing, then verifies it in a fresh process.
+
+```bash
+uv run --locked python - <<'PY'
+import chromadb
+
+from server.config import CONFIG, WHOLE_FILE_COLLECTION
+from server.indexer import index_documents
+
+path = CONFIG["chroma_path"]
+collections = ()
+if (path / "chroma.sqlite3").is_file():
+    collections = chromadb.PersistentClient(path=str(path)).list_collections()
+if WHOLE_FILE_COLLECTION not in {collection.name for collection in collections}:
+    index_documents(CONFIG["documents_path"], path)
+PY
+uv run --locked python tools/evaluate_retrieval.py verify
+```
+
+Use the same environment for both live questions. The trace prints the discovered schemas, each numbered model decision, the tool observation, and the final decision. Keep the original captures in `evidence/module-4/` and write replays to a separate directory.
+
+```bash
+export OLLAMA_HOST=http://127.0.0.1:11434 OLLAMA_MODEL=qwen3:1.7b OMP_NUM_THREADS=2
+set -o pipefail
+mkdir -p /tmp/kettle-module-4
+
+RAG_DEBUG=1 uv run --locked python -u -m client.agent \
+  'I’m planning to visit the café with my cat. Can I sit outside, what food options are available, and are there any allergy considerations I should know about?' \
+  2>&1 | tee /tmp/kettle-module-4/challenge.txt
+
+RAG_DEBUG=1 uv run --locked python -u -m client.agent \
+  'How much is a flat white?' 2>&1 | tee /tmp/kettle-module-4/flat-white.txt
+
+uv run --locked pytest -v tests/test_agent.py tests/test_client.py tests/test_indexer.py \
+  tests/test_mcp_server.py tests/test_integration.py 2>&1 | tee /tmp/kettle-module-4/tests.txt
+```
+
+`client.agent` gives Ollama the discovered tools and the accumulated history on each turn. Python validates each chosen action against its MCP input schema, invokes it over stdio, and adds the action and observation to history. When Ollama proposes an answer, the next decision reviews the observed passages. The model can seek more evidence or select exact passage IDs and name unresolved details. The client renders those passages verbatim with source filenames. Repeated successful requests get feedback pointing to the existing result. Reviews, repeats, invalid decisions, and tool errors use the same eight-iteration budget. An exhausted run prints `Incomplete` and exits with status 1. The Module 3 command, `uv run --locked python -m client.main`, uses one tool decision, at most one MCP call, and a separate source-passage selection without tools.
+
+See the [Module 4 handoff](evidence/module-4/README.md) for the live traces, source check, runtime settings, test results, and an observed limitation.

@@ -1,0 +1,33 @@
+UTC 2026-11-29 03:27:45
+Official Ollama v0.40.19 runtime in ubuntu:24.04 via Docker host networking.
+OLLAMA_CONTEXT_LENGTH=4096 OLLAMA_NUM_PARALLEL=1 OLLAMA_NO_CLOUD=1 OMP_NUM_THREADS=2
+Ollama native tool calling with think=true, temperature=0, seed=42.
+E5 uses the checksum-verified Module 3 FP16 snapshot and the documents collection.
+The direct Ollama registry returned HTTP 403 in this environment.
+The model was restored from the same Docker Hub layer as Module 3.
+$ bash .local/verify-ollama-layer.sh
+.local/qwen-model-layer.tar.gz: OK
+qwen3:1.7b manifest sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7 matches the Module 3 manifest
+application/vnd.docker.container.image.v1+json sha256:517ccaff02fe9f99718ab2f478e611aa2813c36263eeed86c2427bc122d14ad8 (487 bytes): OK
+application/vnd.ollama.image.model sha256:3d0b790534fe4b79525fc3692950408dca41171676ed7e21db57af5c65ef6ab6 (1359279776 bytes): OK
+application/vnd.ollama.image.template sha256:ae370d884f108d16e7cc8fd5259ebc5773a0afa6e078b11f4ed7e39a27e0dfc4 (1723 bytes): OK
+application/vnd.ollama.image.license sha256:d18a5cc71b84bc4af394a31116bd3932b42241de70c77d2b76d69a314ec8aa12 (11338 bytes): OK
+application/vnd.ollama.image.params sha256:cff3f395ef3756ab63e58b0ad1b32bb6f802905cae1472e6a12034e4246fbbdb (120 bytes): OK
+$ curl -fsS http://127.0.0.1:11434/api/version
+{"version":"0.40.19"}
+$ ollama list
+NAME          ID              SIZE      MODIFIED      
+qwen3:1.7b    8f68893c685c    1.4 GB    10 months ago    
+$ ollama show qwen3:1.7b --parameters
+temperature                    0.6
+top_k                          20
+top_p                          0.95
+repeat_penalty                 1
+stop                           "<|im_start|>"
+stop                           "<|im_end|>"
+
+Verified replays use Ollama JSON Schema output for a single action or final answer. Model, endpoint, and sampling settings are the same as the initial native-tool trial.
+The first JSON Schema challenge attempt used a 120-second read timeout while the test suite was running and hit that timeout. The client now allows 300 seconds per Ollama response.
+One intermediate replay used think=false to keep the response focused on the structured decision. Temperature remains 0 and seed remains 42.
+The no-thinking replay retrieved the three relevant documents but repeated searches until the cap. The final configuration re-enables thinking and feeds exact repeated successful calls back as duplicate observations.
+The final agent uses JSON Schema decisions, model-selected search arguments, duplicate feedback, and exact source-section rendering with a separate unconfirmed list. The final replays use temperature=0 and seed=42. Tool and draft decisions and the flat-white review use think=true. The allergy review uses think=false with required source passages checked by the renderer.

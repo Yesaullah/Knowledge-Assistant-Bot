@@ -1,0 +1,56 @@
+$ uv run --locked pytest -v tests/test_agent.py tests/test_client.py tests/test_indexer.py tests/test_mcp_server.py tests/test_integration.py
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.1.1, pluggy-1.6.0 -- /workspace/Knowledge-Assistant-Bot/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/Knowledge-Assistant-Bot
+configfile: pyproject.toml
+plugins: asyncio-1.4.0, anyio-4.14.2
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 36 items
+
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls0-Unknown tool] PASSED [  2%]
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls1-'query' is a required property] PASSED [  5%]
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls2-Invalid arguments at query] PASSED [  8%]
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls3-Invalid arguments at top_k] PASSED [ 11%]
+tests/test_agent.py::test_invalid_actions_are_not_executed_and_the_agent_can_recover[calls4-Return one JSON tool action] PASSED [ 13%]
+tests/test_agent.py::test_malformed_decisions_consume_an_iteration[{"tool": "search", "arguments": "flat white"}-must be a JSON object] PASSED [ 16%]
+tests/test_agent.py::test_malformed_decisions_consume_an_iteration[{"tool":-Return one JSON tool action] PASSED [ 19%]
+tests/test_agent.py::test_tool_errors_become_observations_and_agent_can_retry[failure0] PASSED [ 22%]
+tests/test_agent.py::test_tool_errors_become_observations_and_agent_can_retry[failure1] PASSED [ 25%]
+tests/test_agent.py::test_repeated_valid_or_invalid_calls_stop_at_eight[requested0-1] PASSED [ 27%]
+tests/test_agent.py::test_repeated_valid_or_invalid_calls_stop_at_eight[requested1-0] PASSED [ 30%]
+tests/test_agent.py::test_answer_stops_after_one_tool_and_history_includes_action_and_observation PASSED [ 33%]
+tests/test_agent.py::test_final_answers_require_lookup_and_passages_from_successful_results PASSED [ 36%]
+tests/test_agent.py::test_can_report_no_evidence_after_a_successful_lookup PASSED [ 38%]
+tests/test_agent.py::test_final_keeps_verbatim_passage_and_marks_unconfirmed_detail PASSED [ 41%]
+tests/test_agent.py::test_final_keeps_policy_menu_and_allergy_qualifications_even_if_model_omits_them PASSED [ 44%]
+tests/test_client.py::TestToolConversion::test_mcp_to_ollama_format PASSED [ 47%]
+tests/test_client.py::test_selected_passage_keeps_its_source_and_qualification PASSED [ 50%]
+tests/test_client.py::test_no_supporting_passage_yields_uncertainty PASSED [ 52%]
+tests/test_client.py::test_valid_model_selection_takes_precedence_over_lexical_match PASSED [ 55%]
+tests/test_client.py::test_unique_matching_excerpt_is_used_when_model_abstains PASSED [ 58%]
+tests/test_client.py::test_direct_model_answer_is_not_presented_as_verified PASSED [ 61%]
+tests/test_indexer.py::test_load_text_files PASSED                       [ 63%]
+tests/test_indexer.py::test_index_documents PASSED                       [ 66%]
+tests/test_indexer.py::test_the_id_is_the_file_name PASSED               [ 69%]
+tests/test_indexer.py::test_section_rebuild_preserves_source_and_whole_file PASSED [ 72%]
+tests/test_mcp_server.py::TestSearchTool::test_search_returns_results PASSED [ 75%]
+tests/test_mcp_server.py::TestSearchTool::test_search_finds_the_right_file PASSED [ 77%]
+tests/test_mcp_server.py::TestSearchTool::test_search_matches_on_meaning PASSED [ 80%]
+tests/test_mcp_server.py::TestSearchTool::test_search_default_top_k PASSED [ 83%]
+tests/test_mcp_server.py::TestSearchTool::test_search_no_results PASSED  [ 86%]
+tests/test_mcp_server.py::TestToolDefinition::test_list_tools PASSED     [ 88%]
+tests/test_mcp_server.py::TestToolDefinition::test_search_tool_has_description PASSED [ 91%]
+tests/test_mcp_server.py::TestToolDefinition::test_search_tool_input_schema PASSED [ 94%]
+tests/test_integration.py::TestIntegration::test_full_flow_with_tool_call PASSED [ 97%]
+tests/test_integration.py::TestIntegration::test_search_returns_relevant_results PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128
+  /workspace/Knowledge-Assistant-Bot/.venv/lib/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(f):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 36 passed, 1 warning in 29.89s ========================
+
+Exit status: 0
