@@ -7,19 +7,18 @@ Debug mode:
   Start with RAG_DEBUG=1 to print what the server is doing to stderr.
 """
 
-import sys
 import os
+import sys
+from functools import cache
 
 # Silence the sentence-transformers progress bars.
 os.environ["TQDM_DISABLE"] = "1"
 
-import chromadb
-
 # From MCP SDK v2. FastMCP of v1 is gone, replaced by MCPServer.
 from mcp.server.mcpserver import MCPServer
 
-from server.config import CONFIG
-from server.retrieval import E5_DOCUMENT_PREFIX, E5_QUERY_PREFIX, embedding_function
+from server.config import CONFIG, SEARCH_COLLECTION, TOP_K, WHOLE_FILE_COLLECTION
+from server.retrieval import E5_DOCUMENT_PREFIX, E5_QUERY_PREFIX, open_collection, ranked_passages
 
 DEBUG = os.environ.get("RAG_DEBUG", "").lower() in ("1", "true", "yes")
 
@@ -32,25 +31,17 @@ def debug_log(message: str) -> None:
 
 mcp = MCPServer("rag-search-server")
 
-# Connected on the first search rather than at import time.
-_collection = None
 
-
-def get_collection():
-    """Return the ChromaDB collection, connecting on first use."""
-    global _collection
-    if _collection is None:
-        client = chromadb.PersistentClient(path=str(CONFIG["chroma_path"]))
-        _collection = client.get_collection(
-            "documents",
-            embedding_function=embedding_function(),
-        )
-        debug_log(f"connected to ChromaDB at {CONFIG['chroma_path']}")
-    return _collection
+@cache
+def get_collection(name: str):
+    """Open each persisted collection on first use."""
+    collection = open_collection(name)
+    debug_log(f"opened collection {collection.name!r} at {CONFIG['chroma_path']}")
+    return collection
 
 
 @mcp.tool()
-def search(query: str, top_k: int = 5) -> str:
+def search(query: str, top_k: int = TOP_K) -> str:
     """
     Search the documents of a cafe called The Wandering Kettle.
 
@@ -60,52 +51,32 @@ def search(query: str, top_k: int = 5) -> str:
 
     Args:
         query: What to search for, e.g. "opening hours" or "can I bring a dog"
-        top_k: How many results to return (default: 5)
+        top_k: Maximum number of matches to return. Omit to use the schema default.
 
     Returns:
         The matching passages, with the source file name and distance score.
     """
     # This docstring becomes the tool definition that travels over MCP, so it
     # is written for the model that will read it.
-    debug_log(f"search() called with query='{query}', top_k={top_k}")
+    debug_log(f"search() called with query={query!r}, top_k={top_k}")
 
-    print("embedding the query...", file=sys.stderr)
-    collection = get_collection()
-    results = collection.query(
-        query_texts=[f"{E5_QUERY_PREFIX}{query}"],
-        n_results=top_k,
+    collection = get_collection(SEARCH_COLLECTION)
+    debug_log(
+        f"ChromaDB query: collection={collection.name!r}, "
+        f"query_texts={[E5_QUERY_PREFIX + query]!r}, n_results={top_k}"
     )
+    hits = ranked_passages(collection, query, top_k)
+    debug_log(f"ranked sources: {[(hit['source'], round(hit['distance'], 4)) for hit in hits]}")
 
-    # ChromaDB nests one list per query around one list per result. Only one
-    # query was sent, hence the [0]:
-    #
-    # results = {
-    #   "documents": [["WHEN WE ARE OPEN Monday: 8:00 to...", "Dogs are welcome..."]],
-    #   "metadatas": [[{"source": "hours_access.txt"}, {...}]],
-    #   "distances": [[0.15, 0.19]],   # smaller is closer
-    #   "ids": [["hours_access.txt", "faq.txt"]],
-    # }
-    #
-    documents = results["documents"][0] if results["documents"] else []
-    metadatas = results["metadatas"][0] if results["metadatas"] else []
-    distances = results["distances"][0] if results["distances"] else []
-
-    debug_log(f"{len(documents)} results")
-
-    # Format the results as one block of text. The model reads this directly,
-    # so it is prose rather than structured data.
-    output_lines = []
-    for i, (doc, meta, dist) in enumerate(zip(documents, metadatas, distances)):
-        source = meta.get("source", "unknown")
-        # Smaller distance means closer. ChromaDB defaults to cosine distance.
-        output_lines.append(f"[{i+1}] source: {source} (distance: {dist:.2f})")
-        output_lines.append(doc)
-        output_lines.append("")
-
-    if not output_lines:
+    if not hits:
         return "No matching passages were found."
 
-    return "\n".join(output_lines)
+    # Retain the ranked source labels and return the original text.
+    return "\n".join(
+        f"[{hit['rank']}] source: {hit['source']} (distance: {hit['distance']:.2f})\n"
+        f"{hit['text']}\n"
+        for hit in hits
+    )
 
 
 @mcp.tool()
@@ -121,8 +92,8 @@ def list_documents() -> str:
     """
     debug_log("list_documents() called")
 
-    collection = get_collection()
-    return "\n".join(sorted(collection.get()["ids"]))
+    collection = get_collection(WHOLE_FILE_COLLECTION)
+    return "\n".join(sorted(collection.get(include=[])["ids"]))
 
 
 @mcp.tool()
@@ -131,7 +102,7 @@ def get_document(name: str) -> str:
     Return one document file in full, by its exact file name.
 
     Use this when the file name is already known, for example from
-    list_documents. To find something by meaning, use search instead.
+    search or list_documents. To find something by meaning, use search instead.
 
     Args:
         name: The file name, e.g. "faq.txt"
@@ -141,8 +112,8 @@ def get_document(name: str) -> str:
     """
     debug_log(f"get_document() called with name='{name}'")
 
-    collection = get_collection()
-    result = collection.get(ids=[name])
+    collection = get_collection(WHOLE_FILE_COLLECTION)
+    result = collection.get(ids=[name], include=["documents"])
 
     # The model picks the name, so a wrong one is an ordinary case here.
     if not result["documents"]:

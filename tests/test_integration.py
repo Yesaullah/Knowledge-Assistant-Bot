@@ -10,12 +10,15 @@ They test the whole flow:
 """
 
 import os
+import re
+import sys
 
 import pytest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from client.main import mcp_tools_to_ollama_format
+from server.config import CONFIG
 
 
 class TestIntegration:
@@ -25,8 +28,8 @@ class TestIntegration:
     def server_params(self):
         """Startup parameters for the MCP server"""
         return StdioServerParameters(
-            command="uv",
-            args=["run", "python", "-m", "server.main"],
+            command=sys.executable,
+            args=["-m", "server.main"],
             env=dict(os.environ),
         )
 
@@ -53,14 +56,39 @@ class TestIntegration:
                 ollama_tools = mcp_tools_to_ollama_format(mcp_tools)
                 assert ollama_tools[0]["function"]["name"] == "search"
 
-                # Stand in for the LLM: this is what it answers with
-                tool_call = {"name": "search", "arguments": {"query": "opening hours"}}
+                search_schema = next(tool.input_schema for tool in mcp_tools if tool.name == "search")
+                assert search_schema["properties"]["query"]["type"] == "string"
+                assert search_schema["properties"]["top_k"]["type"] == "integer"
+                assert search_schema["properties"]["top_k"]["default"] == 3
+                assert search_schema["required"] == ["query"]
 
-                # Run it on the MCP server, exactly as the client does
-                result = await session.call_tool(tool_call["name"], tool_call["arguments"])
+                # Use the laptop question from the saved Module 1 baseline.
+                arguments = {"query": "My laptop battery is nearly dead. Where should I sit?"}
+                result = await session.call_tool("search", arguments)
+                assert not result.is_error
+                text = result.content[0].text
+                source_header = re.compile(r"^\[\d+\] source: (\S+) \(distance:", re.MULTILINE)
+                sources = source_header.findall(text)
+                assert sources == ["hours_access.txt", "faq.txt", "staff_handbook.txt"]
+                assert "six sockets along the window bench" in text
 
-                assert result.content
-                assert "source:" in result.content[0].text
+                explicit = await session.call_tool("search", {**arguments, "top_k": 1})
+                assert not explicit.is_error
+                assert source_header.findall(explicit.content[0].text) == sources[:1]
+
+                listing = await session.call_tool("list_documents", {})
+                assert not listing.is_error
+                filenames = listing.content[0].text.splitlines()
+                originals = sorted(path.name for path in CONFIG["documents_path"].glob("*.txt"))
+                assert len(filenames) == len(set(filenames)) == 7
+                assert filenames == originals
+
+                filename = sources[1]
+                document = await session.call_tool("get_document", {"name": filename})
+                assert not document.is_error
+                assert document.content[0].text.encode("utf-8") == (
+                    CONFIG["documents_path"] / filename
+                ).read_bytes()
 
     async def test_search_returns_relevant_results(self, server_params):
         """The search results are relevant to the question"""

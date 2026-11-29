@@ -1,0 +1,11 @@
+$ RAG_DEBUG=1 uv run --locked python steps/02_mcp_raw.py --full
+Server stderr excerpts for this raw session (paths shortened)
+[DEBUG] MCP server starting
+[DEBUG] ChromaDB path: <repo>/chroma_db
+[DEBUG] search() called with query='My laptop battery is nearly dead. Where should I sit?', top_k=3
+[DEBUG] opened collection 'documents' at <repo>/chroma_db
+[DEBUG] ChromaDB query: collection='documents', query_texts=['query: My laptop battery is nearly dead. Where should I sit?'], n_results=3
+[DEBUG] ranked sources: [('hours_access.txt', 0.1881), ('faq.txt', 0.1993), ('staff_handbook.txt', 0.2023)]
+
+the server exited with code 0
+Raw client exit status: 0

@@ -1,6 +1,6 @@
 # The Wandering Kettle knowledge assistant
 
-Module 1 builds and evaluates retrieval over seven original café documents. The comparison uses multilingual E5, ChromaDB cosine distance, and K = 3. The Module 2 handoff is **`documents` for semantic search and full-document lookup**, with `document_sections` available as the evaluated alternative. See the [Module 1 measurements](evidence/module-1/README.md).
+Module 1 builds and evaluates retrieval over seven original café documents. Module 2 exposes the selected **`documents`** collection through MCP with multilingual E5, ChromaDB cosine distance, and K = 3. The `document_sections` collection is the evaluated alternative. [Module 1 measurements](evidence/module-1/README.md) · [Module 2 evidence](evidence/module-2/README.md)
 
 ## Starter and attribution
 
@@ -102,4 +102,34 @@ docker compose exec -T -e SSL_CERT_FILE=/workspace/.local/cloud-ca.pem app uv sy
 2. Chroma passes each `passage: `-prefixed text through E5 on insertion and stores the vector, text, and metadata. The query path passes the `query: `-prefixed question through the same model. Chroma ranks stored vectors by cosine distance, where smaller distances are closer, and returns up to K hits.
 3. The [evaluation script](tools/evaluate_retrieval.py) uses the five verbatim [Part A questions](Complete-Plan.md), the same corpus and ranking settings, and K = 3 for both collections. A hit counts when its returned text includes the verified evidence for that question. The allergy judgment requires both the shared pastry surface and the lack of a guarantee against traces.
 
-The handoff stops before the MCP walkthrough. Module 2 can use the collection and K in [the retrieval configuration](src/server/config.py).
+## Run and verify Module 2
+
+Run from the repository root. Use the same E5 model for indexing and querying. To reproduce the recorded rankings on a fresh checkout, first download and export the checksum-verified FP16 model using the Module 1 instructions above. These commands run over stdio using local ChromaDB.
+
+```bash
+uv sync --locked
+# If the configured index is missing, build both collections.
+uv run --locked python -m server.indexer
+# In a new process, reopen the selected collection and verify the seven source IDs.
+uv run --locked python tools/evaluate_retrieval.py verify
+
+# Step 2 prints the complete JSON-RPC messages with --full.
+RAG_DEBUG=1 uv run --locked python steps/02_mcp_raw.py --full \
+  > /tmp/kettle-mcp-raw.txt 2> /tmp/kettle-mcp-raw.stderr
+cat /tmp/kettle-mcp-raw.txt
+
+# Step 3 shows the discovered schemas, results, and full-file readback.
+RAG_DEBUG=1 uv run --locked python -u steps/03_mcp_sdk.py
+uv run --locked pytest -q tests/test_mcp_server.py tests/test_integration.py
+uv run --locked pytest -ra
+```
+
+The Step 2 client is [steps/02_mcp_raw.py](steps/02_mcp_raw.py). The Step 3 client is [steps/03_mcp_sdk.py](steps/03_mcp_sdk.py). Both launch the server with `python -m server.main` using their Python interpreter. Its entry point is [src/server/main.py](src/server/main.py). Set `RAG_DEBUG=1` to see the handler and Chroma query on stderr. The server uses stdout for protocol traffic.
+
+| MCP tool | Arguments | Behavior |
+|---|---|---|
+| `search` | Required string `query`, optional integer `top_k` (default 3) | Returns ranked whole-file text, source filenames, and cosine distances. |
+| `list_documents` | None | Returns the seven original filenames in alphabetical order. |
+| `get_document` | Required string `name` | Looks up the exact filename and returns its complete original text. |
+
+The laptop-battery query should return `hours_access.txt`, `faq.txt`, and `staff_handbook.txt` in that order with the recorded model. The outlet locations are in `faq.txt` at rank 2. Step 3 also sends the same query with `top_k=1`, lists the seven files, and uses the FAQ filename from the search response to verify a byte-for-byte readback. The three ChromaDB starter tests in `tests/test_chromadb.py` use the default MiniLM ONNX model and need a writable cache with access to its separate download. [Protocol trace and test results](evidence/module-2/README.md)

@@ -1,0 +1,30 @@
+$ uv run --locked pytest -q tests/test_mcp_server.py tests/test_integration.py
+..........                                                               [100%]
+10 passed, 1 warning in 24.37s
+Exit status: 0
+
+$ uv run --locked pytest -ra
+tests/test_chromadb.py FFF                                               [ 16%]
+tests/test_client.py .                                                   [ 22%]
+tests/test_indexer.py ....                                               [ 44%]
+tests/test_integration.py ..                                             [ 55%]
+tests/test_mcp_server.py ........                                        [100%]
+E   OSError: [Errno 30] Read-only file system: '~/.cache/chroma'
+E   OSError: [Errno 30] Read-only file system: '~/.cache/chroma'
+E   OSError: [Errno 30] Read-only file system: '~/.cache/chroma'
+FAILED tests/test_chromadb.py::test_basic_add_and_search - OSError: [Errno 30...
+FAILED tests/test_chromadb.py::test_get_filename_from_metadata - OSError: [Er...
+FAILED tests/test_chromadb.py::test_search_real_text_files - OSError: [Errno ...
+=================== 3 failed, 15 passed, 1 warning in 18.86s ===================
+Exit status: 1
+
+Retried the three ChromaDB starter tests with a writable temporary MiniLM cache.
+Set ONNXMiniLM_L6_V2.DOWNLOAD_PATH to /tmp/kettle-m2-minilm-cache in the pytest process.
+E   httpx.ProxyError: 403 Forbidden in add.
+E   httpx.ProxyError: 403 Forbidden in add.
+E   httpx.ProxyError: 403 Forbidden in add.
+FAILED tests/test_chromadb.py::test_basic_add_and_search - httpx.ProxyError: ...
+FAILED tests/test_chromadb.py::test_get_filename_from_metadata - httpx.ProxyE...
+FAILED tests/test_chromadb.py::test_search_real_text_files - httpx.ProxyError...
+3 failed in 10.91s
+Exit status: 1

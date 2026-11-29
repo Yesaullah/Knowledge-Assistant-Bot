@@ -1,8 +1,7 @@
 """
 Step 2: Speaking MCP as raw JSON-RPC
 
-This is the step the project exists for. No SDK is involved anywhere; the
-server is driven directly.
+The client drives the SDK-based server directly with JSON-RPC.
 
     uv run python steps/02_mcp_raw.py
 
@@ -15,10 +14,10 @@ MCP over stdio turns out to be almost disappointingly plain.
 That is the whole transport. No length header, no framing, no handshake format
 of its own. A newline ends a message, and the message is ordinary JSON-RPC 2.0.
 
-Every line sent and received is printed exactly as it went over the wire.
-Tidying them up first would hide the thing this step exists to show.
+Use --full to print complete messages as they went over the wire.
 """
 
+import argparse
 import json
 import subprocess
 import sys
@@ -27,7 +26,7 @@ import sys
 # same string.
 PROTOCOL_VERSION = "2025-06-18"
 
-# How much of a long line to print. Truncation is always stated when it happens.
+QUESTION = "My laptop battery is nearly dead. Where should I sit?"
 MAX_RAW_CHARS = 420
 
 
@@ -35,27 +34,32 @@ MAX_RAW_CHARS = 420
 # Sending and receiving. This is all of it.
 # =============================================================================
 
-def send(proc: subprocess.Popen, message: dict) -> None:
+def send(proc: subprocess.Popen, message: dict, *, full: bool) -> None:
     """Write the message to the server as one line of JSON."""
     line = json.dumps(message, ensure_ascii=False)
 
     print("\n-- sent ---------------------------------------------")
-    print(show(line))
+    print(line if full else show(line))
 
     proc.stdin.write(line + "\n")   # the newline is what ends the message
     proc.stdin.flush()              # without this the server waits forever
 
 
-def receive(proc: subprocess.Popen) -> dict:
+def receive(proc: subprocess.Popen, request_id: int, *, full: bool) -> dict:
     """Read one line from the server and parse it as JSON."""
     line = proc.stdout.readline()
     if not line:
         raise RuntimeError("the server exited without answering")
 
     print("\n-- received -----------------------------------------")
-    print(show(line.rstrip("\n")))
-
-    return json.loads(line)
+    line = line.rstrip("\n")
+    print(line if full else show(line))
+    message = json.loads(line)
+    if message.get("id") != request_id:
+        raise RuntimeError(f"Expected response ID {request_id}, received {message.get('id')}")
+    if "error" in message:
+        raise RuntimeError(message["error"])
+    return message
 
 
 def show(line: str) -> str:
@@ -75,6 +79,10 @@ def explain(text: str) -> None:
 # =============================================================================
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the raw MCP client")
+    parser.add_argument("--full", action="store_true", help="show complete JSON-RPC messages")
+    args = parser.parse_args()
+
     print("=" * 72)
     print("Step 2: Speaking MCP as raw JSON-RPC")
     print("=" * 72)
@@ -83,18 +91,15 @@ def main() -> None:
     # [1] Start the server as a child process
     #
     # The server's stdout is the wire and must stay clean, which is why the
-    # server logs to stderr. Here stderr is discarded to keep the output
-    # readable.
+    # server logs to stderr.
     # -------------------------------------------------------------------------
     print("\n[1] Start the MCP server as a child process")
-    explain("command: uv run python -m server.main")
-    explain("it loads the embedding model first, so this takes a moment")
+    explain("command: python -m server.main (same interpreter as this client)")
 
     proc = subprocess.Popen(
-        ["uv", "run", "python", "-m", "server.main"],
+        [sys.executable, "-m", "server.main"],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,   # the server's log, separate from the wire
         text=True,
         encoding="utf-8",
     )
@@ -120,8 +125,8 @@ def main() -> None:
                 "capabilities": {},
                 "clientInfo": {"name": "raw-client", "version": "0.1.0"},
             },
-        })
-        result = receive(proc)
+        }, full=args.full)
+        result = receive(proc, 1, full=args.full)
 
         server_name = result["result"]["serverInfo"]["name"]
         agreed = result["result"]["protocolVersion"]
@@ -142,7 +147,7 @@ def main() -> None:
         send(proc, {
             "jsonrpc": "2.0",
             "method": "notifications/initialized",
-        })
+        }, full=args.full)
 
         explain("no id. that is what makes it a notification")
         explain("nothing is sent back, so nothing is read here")
@@ -160,15 +165,14 @@ def main() -> None:
             "jsonrpc": "2.0",
             "id": 2,
             "method": "tools/list",
-        })
-        result = receive(proc)
+        }, full=args.full)
+        result = receive(proc, 2, full=args.full)
 
         tools = result["result"]["tools"]
         explain(f"{len(tools)} tool(s) came back")
         for tool in tools:
             print(f"\n   name     : {tool['name']}")
-            print(f"   arguments: {list(tool['inputSchema']['properties'])}")
-            print(f"   required : {tool['inputSchema'].get('required', [])}")
+            print(f"   inputSchema: {json.dumps(tool['inputSchema'])}")
             first_line = (tool.get("description") or "").strip().split("\n")[0]
             print(f"   summary  : {first_line}")
 
@@ -191,13 +195,16 @@ def main() -> None:
             "method": "tools/call",
             "params": {
                 "name": "search",
-                "arguments": {"query": "can I bring a dog", "top_k": 1},
+                "arguments": {"query": QUESTION},
             },
-        })
-        result = receive(proc)
+        }, full=args.full)
+        result = receive(proc, 3, full=args.full)
 
         # The result arrives in a content array, tagged by type.
-        contents = result["result"]["content"]
+        tool_result = result["result"]
+        if tool_result.get("isError"):
+            raise RuntimeError(tool_result["content"])
+        contents = tool_result["content"]
         text = contents[0]["text"]
         explain(f"content has {len(contents)} item(s), of type {contents[0]['type']}")
         explain(f"the text is {len(text)} characters. its first lines:")
