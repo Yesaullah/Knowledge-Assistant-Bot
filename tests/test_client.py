@@ -4,8 +4,11 @@ Tests for the MCP client
 Cover tool schema conversion, passage selection, and the no-tool fallback.
 """
 
+import json
 from unittest.mock import Mock
 
+import pytest
+from numpy import array
 from ollama import ChatResponse
 
 from client import main as client
@@ -32,7 +35,8 @@ class TestToolConversion:
         assert ollama_tools[0]["function"]["description"] == "Search ChromaDB"
 
 
-def test_selected_passage_keeps_its_source_and_qualification(monkeypatch):
+@pytest.mark.parametrize("prefix", ["", "Section: 3 [orders.txt] "])
+def test_selected_passage_keeps_its_source_and_qualification(monkeypatch, prefix):
     """Display the full original section with its MCP filename."""
     section = "ORDERS\n\nOrders are accepted before noon.\n\nLarger orders require notice."
     context = (
@@ -40,7 +44,8 @@ def test_selected_passage_keeps_its_source_and_qualification(monkeypatch):
         f"[2] source: orders.txt (distance: 0.20)\nOverview\n\n{section}\n"
     )
     chat = Mock(return_value=ChatResponse(message={
-        "role": "assistant", "content": '{"passage": "orders.txt / ORDERS (3)"}',
+        "role": "assistant",
+        "content": json.dumps({"passage": "3", "quote": prefix + "Larger orders require notice."}),
     }))
     monkeypatch.setattr(client, "chat", chat)
 
@@ -58,38 +63,49 @@ def test_no_supporting_passage_yields_uncertainty(monkeypatch):
     )
 
 
-def test_valid_model_selection_takes_precedence_over_lexical_match(monkeypatch):
-    question = "What is the weekend booking limit?"
-    selected = "RESERVATIONS\n\nOn Saturdays and Sundays we seat up to six guests per party."
-    lexical = "BOOKINGS\n\nAsk at the counter about the weekend booking limit."
-    selected_label = "reservations.txt / RESERVATIONS (1)"
-    lexical_label = "bookings.txt / BOOKINGS (2)"
-    context = (
-        f"[1] source: reservations.txt (distance: 0.10)\n{selected}\n\n"
-        f"[2] source: bookings.txt (distance: 0.13)\n{lexical}\n"
+def test_lookup_query_expands_device_power_without_confusing_charges():
+    assert "power outlets and sockets" in client.lookup_query(
+        "Can I recharge my phone here?", "seating options"
     )
-    choices = {selected_label: ("reservations.txt", selected), lexical_label: ("bookings.txt", lexical)}
-    assert client.matching_excerpt(question, choices) == lexical_label
-
-    matcher = Mock(wraps=client.matching_excerpt)
-    monkeypatch.setattr(client, "matching_excerpt", matcher)
-    monkeypatch.setattr(client, "chat", Mock(return_value=ChatResponse(message={
-        "role": "assistant", "content": '{"passage": "reservations.txt / RESERVATIONS (1)"}',
-    })))
-
-    assert client.generate_answer(context, question) == f"From reservations.txt:\n{selected}"
-    matcher.assert_not_called()
+    assert client.lookup_query("Do you charge for oat milk?", "oat milk surcharge") == (
+        "oat milk surcharge"
+    )
 
 
-def test_unique_matching_excerpt_is_used_when_model_abstains(monkeypatch):
-    section = "BOOKINGS\n\nThe weekend booking limit is six guests."
-    context = f"[1] source: bookings.txt (distance: 0.13)\nOverview\n\n{section}\n"
-    chat = Mock(return_value=ChatResponse(message={"role": "assistant", "content": '{"passage": "none"}'}))
+def test_search_results_are_ranked_using_the_tool_query(monkeypatch):
+    context = (
+        "[1] source: other.txt (distance: 0.10)\nOTHER\n\nNo reservations are accepted.\n\n"
+        "[2] source: orders.txt (distance: 0.13)\nORDERS\n\nOrders close at noon.\n"
+    )
+
+    def embed(texts):
+        assert texts[0] == "query: order cutoff"
+        return array([[1.0, 0.0], [0.0, 1.0], [1.0, 0.0]])
+
+    monkeypatch.setattr(client, "embedding_function", lambda: embed)
+    chat = Mock(return_value=ChatResponse(message={
+        "role": "assistant", "content": '{"passage":"1", "quote":"Orders close at noon."}',
+    }))
     monkeypatch.setattr(client, "chat", chat)
 
-    assert (
-        client.generate_answer(context, "What is the weekend booking limit?")
-        == f"From bookings.txt:\n{section}"
+    assert client.generate_answer(context, "When can I still order?", search_query="order cutoff") == (
+        "From orders.txt:\nORDERS\n\nOrders close at noon."
+    )
+    assert "Section: 1 [orders.txt]" in chat.call_args.kwargs["messages"][-1]["content"]
+
+
+@pytest.mark.parametrize("quote", ["Orders close at noon.", "# RESERVATIONS"])
+def test_quote_must_come_from_the_selected_section_body(monkeypatch, quote):
+    context = (
+        "ORDERS\n\nOrders close at noon.\n\n"
+        "RESERVATIONS\n\nTables can be reserved."
+    )
+    monkeypatch.setattr(client, "chat", Mock(return_value=ChatResponse(message={
+        "role": "assistant", "content": json.dumps({"passage": "2", "quote": quote}),
+    })))
+
+    assert client.generate_answer(context, "When do orders close?", "faq.txt") == (
+        "The available café documents don't say."
     )
 
 
@@ -107,4 +123,4 @@ async def test_direct_model_answer_is_not_presented_as_verified(monkeypatch, cap
     output = capsys.readouterr().out
     assert "I couldn't verify an answer from the café documents." in output
     assert unsupported not in output
-    chat.assert_called_once()
+    assert [call.kwargs["think"] for call in chat.call_args_list] == [False, True]
