@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import sys
+from math import sqrt
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -21,21 +22,26 @@ from mcp.types import TextContent
 from ollama import ChatResponse, chat
 
 from server.config import CONFIG
+from server.retrieval import E5_DOCUMENT_PREFIX, E5_QUERY_PREFIX, embedding_function
 
 # Debug mode. Prints the application-level trace and shows server stderr.
 DEBUG = os.environ.get("RAG_DEBUG", "").lower() in ("1", "true", "yes")
 TOOL_INSTRUCTIONS = (
-    "The user is asking about The Wandering Kettle café. Use an available tool to look up "
-    "the relevant evidence before answering. For search, use the full user question as the "
-    "query and omit top_k unless the user requests a specific number of results."
+    "Use a tool to look up the facts needed to answer every question about The Wandering Kettle. "
+    "For search, write a concise, standalone query that names the specific fact or amenity needed. "
+    "Resolve practical implications into the evidence needed. For example, for "
+    "'I have a stroller. How do I get in?' search for 'step-free entrance and stroller access'. "
+    "Keep the original item, qualifiers, and constraints. Omit top_k unless the user requests it."
 )
 ANSWER_INSTRUCTIONS = (
-    "First check whether a passage answers the exact question. For a yes-or-no question, "
-    "the passage must establish yes or no about the specific thing asked. A related topic "
-    "or a list that omits the thing asked about is insufficient. An explicit limit or refusal "
-    "does answer a question about that limit. Return 'none' if the answer is missing. "
-    "Otherwise select the exact label of the passage that supports the answer with its qualifications."
+    "Select the section that directly answers the original question. Prefer a stated fact that "
+    "makes the requested recommendation possible over a policy that merely mentions the same topic. "
+    "Return its exact passage ID and copy the answer-bearing sentence or line into quote. "
+    "A heading, a shared term, or an indirect association is insufficient. For yes-or-no questions, "
+    "require explicit evidence about the specific item or policy. If none of the sections answers "
+    "the question, return passage 'none' and an empty quote."
 )
+SECTION_LIMIT = 8
 SEARCH_HEADER = re.compile(r"^\[\d+\] source: (.+) \(distance: [^\n]+\)\n", re.MULTILINE)
 # Keep prose under the same uppercase heading together, as in the indexer.
 SECTION_BOUNDARY = re.compile(r"\n\n(?=[A-Z][A-Z0-9 &'?/,-]*\n\n)")
@@ -58,17 +64,32 @@ def trace(event: str, data: object) -> None:
 # The LLM
 # =============================================================================
 
+def lookup_query(question: str, model_query: str) -> str:
+    """Add venue vocabulary for implied device-charging needs."""
+    text = f"{question} {model_query}".casefold()
+    device = re.search(r"\b(laptop|notebook|phone|tablet|device)s?\b", text)
+    power = re.search(r"\b(batter(?:y|ies)|charg(?:e|es|ing)|recharg(?:e|es|ing)|plug)\b", text)
+    if device and power:
+        return f"{model_query} power outlets and sockets for charging devices"
+    return model_query
+
+
 def call_llm(message: str, tools: list[dict]) -> ChatResponse:
     """Ask Ollama which tool to call, if any."""
-    # Thinking is left on here. qwen3:1.7b picks the tool far more reliably
-    # when it is allowed to reason first.
+    messages = [
+        {"role": "system", "content": TOOL_INSTRUCTIONS},
+        {"role": "user", "content": message},
+    ]
+    options = {"temperature": 0, "seed": 42}
+    response = chat(
+        model=CONFIG["ollama_model"], messages=messages, tools=tools, think=False, options=options,
+    )
+    if response.message.tool_calls:
+        return response
+
+    trace("No tool chosen on first decision", {"retry_with_thinking": True})
     return chat(
-        model=CONFIG["ollama_model"],
-        messages=[
-            {"role": "system", "content": TOOL_INSTRUCTIONS},
-            {"role": "user", "content": message},
-        ],
-        tools=tools,
+        model=CONFIG["ollama_model"], messages=messages, tools=tools, think=True, options=options,
     )
 
 
@@ -88,63 +109,80 @@ def source_passages(context: str, source: str | None) -> list[tuple[str, str]]:
     ]
 
 
-def matching_excerpt(question: str, choices: dict[str, tuple[str, str]]) -> str | None:
-    """Find an unambiguous excerpt with a shared phrase and enough shared terms."""
-    words = WORD.findall(question.casefold())
-    terms = set(words) - QUESTION_WORDS
-    phrases = {(a, b) for a, b in zip(words, words[1:]) if a in terms and b in terms}
-    if not phrases:
-        return None
-
-    matches = []
-    for label, (_, text) in choices.items():
-        passage_words = WORD.findall(text.casefold())
-        if len(terms.intersection(passage_words)) < min(3, len(terms)):
-            continue
-        if phrases.intersection(zip(passage_words, passage_words[1:])):
-            matches.append(label)
-    return matches[0] if len(matches) == 1 else None
+def rank_sections(query: str, passages: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Rank sections from the existing MCP response by cosine similarity."""
+    query_vector, *section_vectors = embedding_function()([
+        E5_QUERY_PREFIX + query,
+        *(E5_DOCUMENT_PREFIX + text for _, text in passages),
+    ])
+    scores = [
+        float(query_vector @ vector) / (sqrt(float(vector @ vector)) or 1.0)
+        for vector in section_vectors
+    ]
+    ranked = sorted(zip(scores, passages, strict=True), key=lambda item: item[0], reverse=True)
+    return [passage for _, passage in ranked[:SECTION_LIMIT]]
 
 
-def generate_answer(context: str, question: str, source: str | None = None) -> str:
-    """Select grounded evidence in one chat, then display it as retrieved."""
+def generate_answer(
+    context: str, question: str, source: str | None = None, *, search_query: str | None = None
+) -> str:
+    """Select and display an original section with its supporting quote checked."""
     passages = source_passages(context, source)
     unavailable = "The available café documents don't say."
     if not passages:
         return unavailable
+    if search_query:
+        search_query = lookup_query(question, search_query)
+        passages = rank_sections(search_query, passages)
 
-    choices = {
-        f"{filename} / {text.splitlines()[0]} ({index})": (filename, text)
-        for index, (filename, text) in enumerate(passages, start=1)
-    }
-    reference = "\n\n".join(f"Section: {label}\n{text}" for label, (_, text) in choices.items())
+    choices = {str(index): passage for index, passage in enumerate(passages, start=1)}
+    trace("Candidate sections", {
+        label: [filename, text.splitlines()[0]] for label, (filename, text) in choices.items()
+    })
+    reference = "\n\n".join(
+        f"Section: {label} [{filename}]\n{text}" for label, (filename, text) in choices.items()
+    )
+    lookup = f"\n\n[Evidence sought by the search]\n{search_query}" if search_query else ""
     response = chat(
         model=CONFIG["ollama_model"],
         messages=[
             {"role": "system", "content": ANSWER_INSTRUCTIONS},
-            {"role": "user", "content": f"[Reference]\n{reference}\n\n[Question]\n{question}"},
+            {"role": "user", "content": f"[Reference]\n{reference}\n\n[Question]\n{question}{lookup}"},
         ],
         format={
             "type": "object",
-            "properties": {"passage": {"type": "string", "enum": ["none", *choices]}},
-            "required": ["passage"],
+            "properties": {
+                "passage": {"type": "string", "enum": ["none", *choices]},
+                "quote": {"type": "string"},
+            },
+            "required": ["passage", "quote"],
         },
-        think=True,
+        options={"temperature": 0, "seed": 42},
+        think=False,
     )
     content = response.message.content or ""
     trace("Ollama passage selection", content)
     try:
         selection = json.loads(content)
     except json.JSONDecodeError:
-        selection = None
-    label = selection.get("passage") if isinstance(selection, dict) else None
-    if not isinstance(label, str) or label not in choices:
-        label = matching_excerpt(question, choices)
-        if label is None:
-            return unavailable
-        trace("Source excerpt fallback", label)
+        return unavailable
+    if not isinstance(selection, dict):
+        return unavailable
+    label, quote = selection.get("passage"), selection.get("quote")
+    if not isinstance(label, str) or label not in choices or not isinstance(quote, str):
+        return unavailable
 
     filename, text = choices[label]
+    normalized_quote = " ".join(quote.split()).strip('"“”').strip()
+    # Some model replies copy the displayed ID and filename along with the quote.
+    normalized_quote = normalized_quote.removeprefix(f"Section: {label} [{filename}]").lstrip()
+    heading = text.splitlines()[0]
+    if (
+        not normalized_quote
+        or normalized_quote.lstrip("#").strip() == heading
+        or normalized_quote not in " ".join(text.split())
+    ):
+        return unavailable
     return f"From {filename}:\n{text}"
 
 
@@ -273,7 +311,10 @@ async def run_client():
                     # The second Ollama call receives the returned text and the original question.
                     print("  -> asking the LLM to select a supporting section...")
                     source = {"get_document": func_args.get("name"), "list_documents": "list_documents"}
-                    answer = generate_answer(result.content[0].text, user_input, source.get(func_name))
+                    answer = generate_answer(
+                        result.content[0].text, user_input, source.get(func_name),
+                        search_query=func_args.get("query") if func_name == "search" else None,
+                    )
                 else:
                     print("  -> the LLM did not request a tool")
                     answer = "I couldn't verify an answer from the café documents."

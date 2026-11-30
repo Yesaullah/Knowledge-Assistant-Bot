@@ -1,6 +1,6 @@
 # Assignment coverage
 
-The references below use pages in the [four-page report](knowledge-assistant-report.pdf) and actual chapter intervals in the [narrated MP4](knowledge-assistant-demo.mp4). The MP4 contains terminal walkthroughs of the evidence and time-compressed screen captures of the two clean-checkout agent runs. It uses synthesized narration. The final challenge answer is from the corrected Module 4 trace.
+The references below use pages in the [four-page report](knowledge-assistant-report.pdf) and actual chapter intervals in the [narrated MP4](knowledge-assistant-demo.mp4). The MP4 contains terminal walkthroughs of the evidence and time-compressed screen captures of the two clean-checkout agent runs. It uses synthesized narration. The final challenge answer is from the corrected Module 4 trace. Part C presents the [revised live one-shot results](../evidence/one-shot-verification/README.md).
 
 | Item | Evidence shown | Report page | Video interval |
 |---|---|---:|---|

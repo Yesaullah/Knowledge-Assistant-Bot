@@ -180,7 +180,7 @@ QUESTIONS
 uv run --locked pytest -ra tests/test_client.py tests/test_indexer.py tests/test_mcp_server.py tests/test_integration.py
 ```
 
-The client starts the Module 2 server over stdio and wraps the discovered MCP input schemas as Ollama function definitions. The client executes the first tool call Ollama requests and sends the returned text and original question to a second Ollama chat without tools. A decision without a tool call produces an uncertainty response. The synthesis prompt asks Ollama to ground its answer in the returned text and acknowledge insufficient evidence. Each question begins a fresh exchange. `RAG_DEBUG=1` shows the model's actual decision and arguments, the MCP result, and the final response. Search defaults to K = 3 when the model omits `top_k`. [Module 3 run evidence](evidence/module-3/README.md)
+The client starts the Module 2 server over stdio and presents the discovered tools to Ollama. If Ollama returns no tool, the client retries tool selection once before invoking MCP. It executes at most one MCP call per question. For search, E5 ranks the headed sections inside the returned files using the tool query. Device-charging vocabulary helps match questions about batteries to passages about sockets. A tool-free Ollama call selects a section and quotes the supporting words. The client checks the quote against the section and displays the original section with its filename or reports uncertainty. Each question starts a fresh exchange. Set `RAG_DEBUG=1` to see the tool choice, MCP result, candidate sections and selected quote. [Revised live results](evidence/one-shot-verification/README.md) · [Original Module 3 evidence](evidence/module-3/README.md)
 
 ## Run and verify Module 4
 
